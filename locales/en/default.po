@@ -317,6 +317,9 @@ msgstr "Other Conference Contribution"
 msgid "miscellaneous_types."
 msgstr "-"
 
+msgid "miscellaneous_types.missing"
+msgstr "No subtype"
+
 msgid "miscellaneous_types.artReview"
 msgstr "Art review"
 
