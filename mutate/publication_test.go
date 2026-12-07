@@ -1,6 +1,7 @@
 package mutate
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -51,5 +52,54 @@ func TestRemoveDOI(t *testing.T) {
 
 	if p.DOI != "" {
 		t.Errorf("expected publication.DOI to be '', got '%s'", p.DOI)
+	}
+}
+
+func TestAddOrganization(t *testing.T) {
+	orgs := map[string]*models.Organization{
+		"CA20": {ID: "CA20"},
+		"WE03": {ID: "WE03"},
+	}
+	add := AddOrganization(func(id string) (*models.Organization, error) {
+		if org, ok := orgs[id]; ok {
+			return org, nil
+		}
+		return nil, models.ErrNotFound
+	})
+
+	p := &models.Publication{}
+
+	if err := add(p, []string{"CA20", "WE03", "CA20"}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(p.RelatedOrganizations) != 2 {
+		t.Errorf("expected 2 organizations, got %+v", p.RelatedOrganizations)
+	}
+
+	var argErr *ArgumentError
+	if err := add(p, []string{"XX99"}); !errors.As(err, &argErr) {
+		t.Errorf("expected ArgumentError for unknown organization, got %v", err)
+	}
+	if err := add(p, nil); !errors.As(err, &argErr) {
+		t.Errorf("expected ArgumentError for missing organization id, got %v", err)
+	}
+}
+
+func TestRemoveOrganization(t *testing.T) {
+	p := &models.Publication{}
+	p.AddOrganization(&models.Organization{ID: "CA20"})
+	p.AddOrganization(&models.Organization{ID: "WE03"})
+	p.AddOrganization(&models.Organization{ID: "LW01"})
+
+	if err := RemoveOrganization(p, []string{"CA20", "LW01"}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(p.RelatedOrganizations) != 1 || p.RelatedOrganizations[0].OrganizationID != "WE03" {
+		t.Errorf("expected only WE03 to remain, got %+v", p.RelatedOrganizations)
+	}
+
+	var argErr *ArgumentError
+	if err := RemoveOrganization(p, nil); !errors.As(err, &argErr) {
+		t.Errorf("expected ArgumentError for missing organization id, got %v", err)
 	}
 }
