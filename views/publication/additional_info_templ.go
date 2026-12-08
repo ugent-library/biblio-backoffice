@@ -46,7 +46,7 @@ func AdditionalInfo(c *ctx.Ctx, p *models.Publication) templ.Component {
 			var templ_7745c5c3_Var2 string
 			templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(c.PathTo("publication_edit_additional_info", "id", p.ID).String())
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `publication/additional_info.templ`, Line: 22, Col: 81}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/publication/additional_info.templ`, Line: 22, Col: 81}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 			if templ_7745c5c3_Err != nil {
@@ -94,6 +94,12 @@ func AdditionalInfoBody(c *ctx.Ctx, p *models.Publication) templ.Component {
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<div class=\"card-body p-0\"><ul class=\"list-group list-group-flush\" data-panel-state=\"read\"><li class=\"list-group-item\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
+		}
+		if c.Repo.CanEditPublication(c.User, p) {
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<div class=\"alert alert-info mb-6\"><i class=\"if if-info-circle-filled\"></i><div class=\"alert-content\"><h2 class=\"alert-title\">Research field has been removed</h2><p class=\"mb-2\">Help readers find your research output. Add specific <strong>Keywords</strong> and check that the correct departments are linked under <strong>People &amp; Affiliations, Departments</strong>.</p><p>Questions? Email <a href=\"mailto:biblio@ugent.be\">biblio@ugent.be</a>.</p></div></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 		}
 		templ_7745c5c3_Err = display.Field(display.FieldArgs{
 			Label:   c.Loc.Get("builder.keyword"),
