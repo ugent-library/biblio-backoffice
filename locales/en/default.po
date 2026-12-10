@@ -850,6 +850,9 @@ msgstr "Secretariat of the Board of Governors"
 msgid "organization.CA06"
 msgstr "Department UCBO-UCRO"
 
+msgid "organization.CA08"
+msgstr "Academic Director of Internationalization"
+
 msgid "organization.CA09"
 msgstr "Centre for Academic Heritage and Archives"
 
@@ -1492,37 +1495,50 @@ msgid "organization.PP"
 msgstr "Faculty of Psychology and Educational Sciences"
 
 msgid "organization.PP01"
-msgstr "Department of Data-analysis"
+msgstr "Department of Data-analysis (ceased 1-9-2026)"
 
 msgid "organization.PP02"
-msgstr "Department of Experimental psychology"
+msgstr "Department of Experimental psychology (ceased 1-9-2026)"
 
 msgid "organization.PP03"
 msgstr "Department of Pedagogy"
 
 msgid "organization.PP04"
-msgstr "Department of Social Work and Social Pedagogy"
+msgstr "Department of Social Work and Social Pedagogy (ceased 1-9-2026)"
 
 msgid "organization.PP05"
-msgstr "Department of Experimental clinical and health psychology"
+msgstr ""
+"Department of Experimental clinical and health psychology (ceased 1-9-2026)"
 
 msgid "organization.PP06"
-msgstr "Department of Educational Studies"
+msgstr "Department of Educational Studies (ceased 1-9-2026)"
 
 msgid "organization.PP07"
-msgstr "Department of developmental, personality and social psychology"
+msgstr ""
+"Department of developmental, personality and social psychology (ceased "
+"1-9-2026)"
 
 msgid "organization.PP08"
-msgstr "Department of Psycho-analysis and clinical consulting"
+msgstr ""
+"Department of Psycho-analysis and clinical consulting (ceased 1-9-2026)"
 
 msgid "organization.PP09"
-msgstr "Department of Work, Organisation and Society"
+msgstr "Department of Work, Organisation and Society (ceased 1-9-2026)"
 
 msgid "organization.PP10"
-msgstr "Department of Special Needs Education"
+msgstr "Department of Special Needs Education (ceased 1-9-2026)"
 
 msgid "organization.PP11"
 msgstr "Department of Human Resource Management and Organisational Psychology"
+
+msgid "organization.PP21"
+msgstr "Department of General and Applied Psychology"
+
+msgid "organization.PP22"
+msgstr "Department of Clinical Psychology"
+
+msgid "organization.PP23"
+msgstr "Department of Educational Sciences"
 
 msgid "organization.PP51"
 msgstr "Dean's Office of the Faculty of Psychology and Educational Sciences"
@@ -1541,13 +1557,13 @@ msgid "organization.PP54"
 msgstr "PC-Lab of the Faculty of Psychology and Educational Sciences"
 
 msgid "organization.PP55"
-msgstr "Library of the Faculty of Psychology and Educational Sciences"
+msgstr "Knowledge Centre of the Faculty of Psychology and Educational Sciences"
 
 msgid "organization.PP58"
 msgstr "Faculty Education Services Psychology and Educational Sciences"
 
 msgid "organization.PP59"
-msgstr "Research Support Office FPPW"
+msgstr "Research Support Office FPPW (ceased 1-9-2026)"
 
 msgid "organization.PP61"
 msgstr ""
@@ -1637,7 +1653,7 @@ msgid "organization.RE22"
 msgstr "Department of European, Public and International Law"
 
 msgid "organization.RE23"
-msgstr "Department of Criminology, Penal Law and Social Law"
+msgstr "Department of Criminology, Criminal Law and Social Law"
 
 msgid "organization.RE51"
 msgstr "Dean's Office of the Faculty of Law and Criminology"
@@ -1698,7 +1714,7 @@ msgstr ""
 "Department of Chemical engineering and technical chemistry (ceased 1-2-2017)"
 
 msgid "organization.TW14"
-msgstr "Department of Structural engineering"
+msgstr "Department of Structural Engineering and Building Materials"
 
 msgid "organization.TW15"
 msgstr "Department of Civil engineering"
@@ -1760,7 +1776,7 @@ msgid "organization.WE01*"
 msgstr "Department of Mathematics (ceased 1-1-2019)"
 
 msgid "organization.WE01"
-msgstr "Department of Mathematics: Algebra and Geometry"
+msgstr "Department of Mathematics: Algebra and Geometry (ceased 1-1-2025)"
 
 msgid "organization.WE02"
 msgstr "Department of Mathematics, Computer Science and Statistics"

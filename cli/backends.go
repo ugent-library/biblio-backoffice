@@ -319,6 +319,8 @@ func newRepo(conn *pgxpool.Pool, personService backends.PersonService, organizat
 		PublicationMutators: map[string]repositories.PublicationMutator{
 			"add_project":              mutate.AddProject(projectService.GetProject),
 			"remove_project":           mutate.RemoveProject,
+			"add_organization":         mutate.AddOrganization(organizationService.GetOrganization),
+			"remove_organization":      mutate.RemoveOrganization,
 			"set_classification":       mutate.SetClassification,
 			"add_keyword":              mutate.AddKeyword,
 			"remove_keyword":           mutate.RemoveKeyword,

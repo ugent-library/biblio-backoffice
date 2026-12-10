@@ -18,6 +18,8 @@ func (e *ArgumentError) Error() string {
 
 type ProjectGetter func(string) (*models.Project, error)
 
+type OrganizationGetter func(string) (*models.Organization, error)
+
 func AddProject(projectGetter ProjectGetter) func(*models.Publication, []string) error {
 	return func(p *models.Publication, args []string) error {
 		if !p.UsesProject() {
@@ -46,6 +48,35 @@ func RemoveProject(p *models.Publication, args []string) error {
 		return &ArgumentError{"project id is missing"}
 	}
 	p.RemoveProject(args[0])
+	return nil
+}
+
+func AddOrganization(organizationGetter OrganizationGetter) func(*models.Publication, []string) error {
+	return func(p *models.Publication, args []string) error {
+		if len(args) == 0 {
+			return &ArgumentError{"organization id is missing"}
+		}
+		for _, id := range args {
+			org, err := organizationGetter(id)
+			if errors.Is(err, models.ErrNotFound) {
+				return &ArgumentError{"organization '" + id + "' not found"}
+			}
+			if err != nil {
+				return err
+			}
+			p.AddOrganization(org)
+		}
+		return nil
+	}
+}
+
+func RemoveOrganization(p *models.Publication, args []string) error {
+	if len(args) == 0 {
+		return &ArgumentError{"organization id is missing"}
+	}
+	for _, id := range args {
+		p.RemoveOrganization(id)
+	}
 	return nil
 }
 
