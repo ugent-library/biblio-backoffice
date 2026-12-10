@@ -95,6 +95,12 @@ func AdditionalInfoBody(c *ctx.Ctx, p *models.Publication) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		if c.Repo.CanEditPublication(c.User, p) {
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<div class=\"alert alert-info mb-6\"><i class=\"if if-info-circle-filled\"></i><div class=\"alert-content\"><h2 class=\"alert-title\">Research field has been removed</h2><p class=\"mb-2\">Help readers find your research output. Add specific <strong>Keywords</strong> and check that the correct departments are linked under <strong>People &amp; Affiliations, Departments</strong>.</p><p>Questions? Email <a href=\"mailto:biblio@ugent.be\">biblio@ugent.be</a>.</p></div></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
 		templ_7745c5c3_Err = display.Field(display.FieldArgs{
 			Label:   c.Loc.Get("builder.keyword"),
 			Content: display.InlineList(p.Keyword, display.Badge),
