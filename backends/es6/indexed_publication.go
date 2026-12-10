@@ -112,6 +112,10 @@ func NewIndexedPublication(p *models.Publication) *indexedPublication {
 		ip.PublicationStatus = backends.MissingValue
 	}
 
+	if ip.Type == "miscellaneous" && ip.MiscellaneousType == "" {
+		ip.MiscellaneousType = backends.MissingValue
+	}
+
 	if p.WOSType != "" {
 		ip.WOSType = reSplitWOS.Split(p.WOSType, -1)
 	}
