@@ -24,7 +24,7 @@ func Process(w http.ResponseWriter, r *http.Request) {
 	lines := strings.Split(formValue, "\n")
 
 	if len(lines) > 500 {
-		publicationviews.BatchBody(c, formValue, 0, []string{"no more than 500 operations can be processed at a time"})
+		publicationviews.BatchBody(c, formValue, 0, []string{"no more than 500 operations can be processed at a time"}).Render(r.Context(), w)
 		return
 	}
 
