@@ -75,7 +75,7 @@ LINES:
 
 		if currentID != "" && id != currentID {
 			var argErr *mutate.ArgumentError
-			err := c.Repo.MutatePublication(currentID, c.User, mutations...)
+			err := c.Repo.MutatePublication(currentID, c.Curator(), mutations...)
 			if err == nil {
 				done++
 			} else if errors.As(err, &argErr) {
@@ -102,7 +102,7 @@ LINES:
 
 	if len(mutations) > 0 {
 		var argErr *mutate.ArgumentError
-		err := c.Repo.MutatePublication(currentID, c.User, mutations...)
+		err := c.Repo.MutatePublication(currentID, c.Curator(), mutations...)
 		if err == nil {
 			done++
 		} else if errors.As(err, &argErr) {

@@ -46,6 +46,12 @@ templ Batch(c *ctx.Ctx) {
 }
 
 templ BatchBody(c *ctx.Ctx, formValue string, done int, errors []string) {
+	if c.OriginalUser != nil || c.UserRole != "curator" {
+		<div class="alert alert-danger mb-6" role="alert">
+			<i class="if if--error if-error-circle-fill"></i>
+			Batch operation is not limited to the publications of { c.User.FullName }
+		</div>
+	}
 	<div class="mb-6">
 		<div class="row mb-6">
 			<label for="mutations" class="col-lg-3 col-xl-2 col-form-label">Operations</label>
