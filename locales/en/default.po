@@ -1191,7 +1191,8 @@ msgid "organization.GE32"
 msgstr "Department of Diagnostic Sciences"
 
 msgid "organization.GE33"
-msgstr "Department of Basic and Applied Medical Sciences"
+msgstr ""
+"Department of Basic and Applied Medical Sciences (ceased 1-10-2026)"
 
 msgid "organization.GE34"
 msgstr "Department of Head and Skin"
