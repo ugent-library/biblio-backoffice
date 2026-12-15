@@ -208,8 +208,11 @@ templ ContributorColumns(c *ctx.Ctx, dataset *models.Dataset, role string, posit
 				<button
 					type="button"
 					class="btn btn-default"
-					hx-get={ c.PathTo("dataset_confirm_delete_contributor", "id", dataset.ID, "role", role, "position", fmt.Sprint(position)).String() }
-					hx-target="#modals"
+					hx-delete={ c.PathTo("dataset_delete_contributor", "id", dataset.ID, "role", role, "position", fmt.Sprint(position)).String() }
+					hx-swap="none"
+					if dataset.SnapshotID != "" {
+						hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
+					}
 				>
 					<i class="if if-delete"></i>
 				</button>
