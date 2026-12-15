@@ -246,8 +246,11 @@ templ DepartmentsBody(c *ctx.Ctx, dataset *models.Dataset) {
 										<button
 											type="button"
 											class="btn btn-default"
-											hx-get={ c.PathTo("dataset_confirm_delete_department", "id", dataset.ID, "snapshot_id", dataset.SnapshotID, "department_id", rel.OrganizationID).String() }
-											hx-target="#modals"
+											hx-delete={ c.PathTo("dataset_delete_department", "id", dataset.ID, "department_id", rel.OrganizationID).String() }
+											hx-swap="none"
+											if dataset.SnapshotID != "" {
+												hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
+											}
 										>
 											<i class="if if-delete"></i>
 										</button>

@@ -92,33 +92,6 @@ func CreateDepartment(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(publicationviews.DepartmentsBodySelector, publicationviews.DepartmentsBody(c, p)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteDepartment(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	p := ctx.GetPublication(r)
-
-	b := BindDeleteDepartment{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	// TODO why is this necessary for department id's containing an asterisk?
-	depID, _ := url.QueryUnescape(b.DepartmentID)
-	b.DepartmentID = depID
-
-	if b.SnapshotID != p.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this department from the publication?",
-		DeleteUrl:  c.PathTo("publication_delete_department", "id", p.ID, "department_id", b.DepartmentID),
-		SnapshotID: b.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteDepartment(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	p := ctx.GetPublication(r)

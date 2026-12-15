@@ -413,7 +413,6 @@ func Register(c Config) {
 							r.Get("/departments/add", publicationediting.AddDepartment).Name("publication_add_department")
 							r.Post("/departments", publicationediting.CreateDepartment).Name("publication_create_department")
 							r.Get("/departments/suggestions", publicationediting.SuggestDepartments).Name("publication_suggest_departments")
-							r.Get("/{snapshot_id}/departments/{department_id}/confirm-delete", publicationediting.ConfirmDeleteDepartment).Name("publication_confirm_delete_department")
 							r.Delete("/departments/{department_id}", publicationediting.DeleteDepartment).Name("publication_delete_department")
 
 							// datasets
@@ -521,7 +520,6 @@ func Register(c Config) {
 							r.Get("/departments/add", datasetediting.AddDepartment).Name("dataset_add_department")
 							r.Get("/departments/suggestions", datasetediting.SuggestDepartments).Name("dataset_suggest_departments")
 							r.Post("/departments", datasetediting.CreateDepartment).Name("dataset_create_department")
-							r.Get("/{snapshot_id}/departments/{department_id}/confirm-delete", datasetediting.ConfirmDeleteDepartment).Name("dataset_confirm_delete_department")
 							r.Delete("/departments/{department_id}", datasetediting.DeleteDepartment).Name("dataset_delete_department")
 
 							// publications
