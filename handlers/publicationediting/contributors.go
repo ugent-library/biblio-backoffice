@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
@@ -497,24 +496,6 @@ func UpdateContributor(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(fmt.Sprintf("#contributors-%s-body", b.Role),
 		publicationviews.ContributorsBody(c, p, b.Role),
 	).Render(r.Context(), w)
-}
-
-func ConfirmDeleteContributor(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	publication := ctx.GetPublication(r)
-
-	b := BindDeleteContributor{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   fmt.Sprintf("Are you sure you want to remove this %s?", c.Loc.Get("publication.contributor.role."+b.Role)),
-		DeleteUrl:  c.PathTo("publication_delete_contributor", "id", publication.ID, "role", b.Role, "position", strconv.Itoa(b.Position)),
-		SnapshotID: publication.SnapshotID,
-	}).Render(r.Context(), w)
 }
 
 func DeleteContributor(w http.ResponseWriter, r *http.Request) {

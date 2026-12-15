@@ -242,8 +242,11 @@ templ ContributorColumns(c *ctx.Ctx, p *models.Publication, role string, positio
 				<button
 					type="button"
 					class="btn btn-default"
-					hx-get={ c.PathTo("publication_confirm_delete_contributor", "id", p.ID, "role", role, "position", fmt.Sprint(position)).String() }
-					hx-target="#modals"
+					hx-delete={ c.PathTo("publication_delete_contributor", "id", p.ID, "role", role, "position", fmt.Sprint(position)).String() }
+					hx-swap="none"
+					if p.SnapshotID != "" {
+						hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
+					}
 				>
 					<i class="if if-delete"></i>
 				</button>
