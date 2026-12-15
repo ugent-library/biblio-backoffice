@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### [v1.0.78] - 2026-12-15
+
+- #1798: always show export and batch to librarians, also in researcher role and view as
 
 ### Fixed
+
+- #1798: batch form was emptied without an error when processing more than 500 lines
 
 ## [v1.0.78] - 2026-07-02
 
