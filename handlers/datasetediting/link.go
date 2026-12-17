@@ -155,30 +155,6 @@ func UpdateLink(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace("#links-body", datasetviews.LinksBody(c, d)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteLink(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	d := ctx.GetDataset(r)
-
-	var b BindDeleteLink
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	// TODO catch non-existing item in UI
-	if b.SnapshotID != d.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this link?",
-		DeleteUrl:  c.PathTo("dataset_delete_link", "id", d.ID, "link_id", b.LinkID),
-		SnapshotID: d.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteLink(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	d := ctx.GetDataset(r)

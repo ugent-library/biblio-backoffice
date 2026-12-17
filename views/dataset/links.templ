@@ -73,8 +73,11 @@ templ LinksBody(c *ctx.Ctx, dataset *models.Dataset) {
 												<button
 													class="dropdown-item"
 													type="button"
-													hx-get={ c.PathTo("dataset_confirm_delete_link", "id", dataset.ID, "snapshot_id", dataset.SnapshotID, "link_id", link.ID).String() }
-													hx-target="#modals"
+													hx-delete={ c.PathTo("dataset_delete_link", "id", dataset.ID, "link_id", link.ID).String() }
+													hx-swap="none"
+													if dataset.SnapshotID != "" {
+														hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
+													}
 												>
 													<i class="if if-delete"></i>
 													<span>Delete</span>

@@ -509,9 +509,6 @@ func Register(c Config) {
 							r.Get("/{snapshot_id}/abstracts/{abstract_id}/confirm-delete", datasetediting.ConfirmDeleteAbstract).Name("dataset_confirm_delete_abstract")
 							r.Delete("/abstracts/{abstract_id}", datasetediting.DeleteAbstract).Name("dataset_delete_abstract")
 
-							// links
-							r.Get("/{snapshot_id}/links/{link_id}/confirm-delete", datasetediting.ConfirmDeleteLink).Name("dataset_confirm_delete_link")
-
 							// departments
 							r.Get("/departments/add", datasetediting.AddDepartment).Name("dataset_add_department")
 							r.Get("/departments/suggestions", datasetediting.SuggestDepartments).Name("dataset_suggest_departments")
