@@ -1846,7 +1846,7 @@ msgid "organization.WE54"
 msgstr "PC-Lab of the Faculty of Science"
 
 msgid "organization.WE55"
-msgstr "Science Faculty Library"
+msgstr "Science Faculty Library (ceased 1-1-2027)"
 
 msgid "organization.WE56"
 msgstr "Institute for Continuing Education in Science - ICES"
