@@ -1276,6 +1276,9 @@ msgstr "Admissions and enrollment office"
 msgid "organization.KR73"
 msgstr "Recruitment office"
 
+msgid "organization.KR91"
+msgstr "Marine UGent Korea"
+
 msgid "organization.LA"
 msgstr "Faculty of Bioscience Engineering"
 
