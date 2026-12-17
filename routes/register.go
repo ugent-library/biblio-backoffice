@@ -371,7 +371,6 @@ func Register(c Config) {
 							r.Post("/links", publicationediting.CreateLink).Name("publication_create_link")
 							r.Get("/links/{link_id}/edit", publicationediting.EditLink).Name("publication_edit_link")
 							r.Put("/links/{link_id}", publicationediting.UpdateLink).Name("publication_update_link")
-							r.Get("/{snapshot_id}/links/{link_id}/confirm-delete", publicationediting.ConfirmDeleteLink).Name("publication_confirm_delete_link")
 							r.Delete("/links/{link_id}", publicationediting.DeleteLink).Name("publication_delete_link")
 
 							// lay summaries
