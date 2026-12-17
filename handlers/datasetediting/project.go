@@ -90,31 +90,6 @@ func CreateProject(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(datasetviews.ProjectsBodySelector, datasetviews.ProjectsBody(c, d)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteProject(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	d := ctx.GetDataset(r)
-
-	b := BindDeleteProject{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != d.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	projectID, _ := url.PathUnescape(b.ProjectID)
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this project from the dataset?",
-		DeleteUrl:  c.PathTo("dataset_delete_project", "id", d.ID, "project_id", url.PathEscape(projectID)),
-		SnapshotID: d.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteProject(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	d := ctx.GetDataset(r)

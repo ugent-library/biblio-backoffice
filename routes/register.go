@@ -352,7 +352,6 @@ func Register(c Config) {
 							r.Get("/projects/suggestions", publicationediting.SuggestProjects).Name("publication_suggest_projects")
 							r.Post("/projects", publicationediting.CreateProject).Name("publication_create_project")
 							// project_id is last part of url because some id's contain slashes
-							r.Get("/{snapshot_id}/projects/confirm-delete/{project_id:.+}", publicationediting.ConfirmDeleteProject).Name("publication_confirm_delete_project")
 							r.Delete("/projects/{project_id:.+}", publicationediting.DeleteProject).Name("publication_delete_project")
 
 							// conference
@@ -501,7 +500,6 @@ func Register(c Config) {
 							r.Get("/projects/add", datasetediting.AddProject).Name("dataset_add_project")
 							r.Get("/projects/suggestions", datasetediting.SuggestProjects).Name("dataset_suggest_projects")
 							r.Post("/projects", datasetediting.CreateProject).Name("dataset_create_project")
-							r.Get("/{snapshot_id}/projects/confirm-delete/{project_id:.+}", datasetediting.ConfirmDeleteProject).Name("dataset_confirm_delete_project")
 							r.Delete("/projects/{project_id:.+}", datasetediting.DeleteProject).Name("dataset_delete_project")
 
 							// abstracts
