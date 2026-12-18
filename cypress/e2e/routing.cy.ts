@@ -46,34 +46,22 @@ describe("Authorization", () => {
     testForbiddenPublicationRoute("/projects/add");
     testForbiddenPublicationRoute("/projects/suggestions");
     testForbiddenPublicationRoute("/projects", "POST");
-    testForbiddenPublicationRoute(
-      "/snapshot-123/projects/confirm-delete/project-123",
-    );
     testForbiddenPublicationRoute("/projects/project-123", "DELETE");
 
     testForbiddenPublicationRoute("/links/add");
     testForbiddenPublicationRoute("/links", "POST");
     testForbiddenPublicationRoute("/links/link-123/edit");
     testForbiddenPublicationRoute("/links/link-123", "PUT", "DELETE");
-    testForbiddenPublicationRoute(
-      "/snapshot-123/links/link-123/confirm-delete",
-    );
 
     testForbiddenPublicationRoute("/departments/add");
     testForbiddenPublicationRoute("/departments/suggestions");
     testForbiddenPublicationRoute("/departments", "POST");
-    testForbiddenPublicationRoute(
-      "/snapshot-123/departments/department-123/confirm-delete",
-    );
     testForbiddenPublicationRoute("/departments/department-123", "DELETE");
 
     testForbiddenPublicationRoute("/abstracts/add");
     testForbiddenPublicationRoute("/abstracts", "POST");
     testForbiddenPublicationRoute("/abstracts/abstract-123/edit");
     testForbiddenPublicationRoute("/abstracts/abstract-123", "PUT", "DELETE");
-    testForbiddenPublicationRoute(
-      "/snapshot-123/abstracts/abstract-123/confirm-delete",
-    );
 
     testForbiddenPublicationRoute("/lay_summaries/add");
     testForbiddenPublicationRoute("/lay_summaries", "POST");
@@ -83,16 +71,10 @@ describe("Authorization", () => {
       "PUT",
       "DELETE",
     );
-    testForbiddenPublicationRoute(
-      "/snapshot-123/lay_summaries/lay-summary-123/confirm-delete",
-    );
 
     testForbiddenPublicationRoute("/datasets/add");
     testForbiddenPublicationRoute("/datasets/suggestions");
     testForbiddenPublicationRoute("/datasets", "POST");
-    testForbiddenPublicationRoute(
-      "/snapshot-123/datasets/dataset-123/confirm-delete",
-    );
     testForbiddenPublicationRoute("/datasets/dataset-123", "DELETE");
 
     testForbiddenPublicationRoute("/contributors/role-123/order", "POST");
@@ -106,9 +88,6 @@ describe("Authorization", () => {
     );
     testForbiddenPublicationRoute(
       "/contributors/role-123/position-123/confirm-update",
-    );
-    testForbiddenPublicationRoute(
-      "/contributors/role-123/position-123/confirm-delete",
     );
     testForbiddenPublicationRoute(
       "/contributors/role-123/position-123",
@@ -162,39 +141,26 @@ describe("Authorization", () => {
     testForbiddenDatasetRoute("/projects/add");
     testForbiddenDatasetRoute("/projects/suggestions");
     testForbiddenDatasetRoute("/projects", "POST");
-    testForbiddenDatasetRoute(
-      "/snapshot-123/projects/confirm-delete/project-123",
-    );
     testForbiddenDatasetRoute("/projects/project-123", "DELETE");
 
     testForbiddenDatasetRoute("/links/add");
     testForbiddenDatasetRoute("/links", "POST");
     testForbiddenDatasetRoute("/links/link-123/edit");
     testForbiddenDatasetRoute("/links/link-123", "PUT", "DELETE");
-    testForbiddenDatasetRoute("/snapshot-123/links/link-123/confirm-delete");
 
     testForbiddenDatasetRoute("/departments/add");
     testForbiddenDatasetRoute("/departments/suggestions");
     testForbiddenDatasetRoute("/departments", "POST");
-    testForbiddenDatasetRoute(
-      "/snapshot-123/departments/department-123/confirm-delete",
-    );
     testForbiddenDatasetRoute("/departments/department-123", "DELETE");
 
     testForbiddenDatasetRoute("/abstracts/add");
     testForbiddenDatasetRoute("/abstracts", "POST");
     testForbiddenDatasetRoute("/abstracts/abstract-123/edit");
     testForbiddenDatasetRoute("/abstracts/abstract-123", "PUT", "DELETE");
-    testForbiddenDatasetRoute(
-      "/snapshot-123/abstracts/abstract-123/confirm-delete",
-    );
 
     testForbiddenDatasetRoute("/publications/add");
     testForbiddenDatasetRoute("/publications/suggestions");
     testForbiddenDatasetRoute("/publications", "POST");
-    testForbiddenDatasetRoute(
-      "/snapshot-123/publications/publication-123/confirm-delete",
-    );
     testForbiddenDatasetRoute("/publications/publication-123", "DELETE");
 
     testForbiddenDatasetRoute("/contributors/role-123/order", "POST");
@@ -208,9 +174,6 @@ describe("Authorization", () => {
     );
     testForbiddenDatasetRoute(
       "/contributors/role-123/position-123/confirm-update",
-    );
-    testForbiddenDatasetRoute(
-      "/contributors/role-123/position-123/confirm-delete",
     );
     testForbiddenDatasetRoute(
       "/contributors/role-123/position-123",

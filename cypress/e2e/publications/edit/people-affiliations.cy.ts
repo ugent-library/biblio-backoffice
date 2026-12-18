@@ -70,13 +70,6 @@ describe("Editing publication people & affiliations", () => {
         .find(".btn .if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains("Are you sure you want to remove this author?").should(
-            "be.visible",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#authors tbody tr")
@@ -85,13 +78,6 @@ describe("Editing publication people & affiliations", () => {
         .find(".btn .if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains("Are you sure you want to remove this author?").should(
-            "be.visible",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.contains("#authors", "Jane Dow").should("not.exist");
@@ -115,7 +101,6 @@ describe("Editing publication people & affiliations", () => {
 
       cy.contains(".nav-item", "People & Affiliations").click();
       cy.contains("#authors tr", "John Doe").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion").closeModal("Delete");
 
       cy.ensureModal(
         "Can't delete this contributor due to the following errors",
@@ -237,13 +222,6 @@ describe("Editing publication people & affiliations", () => {
 
       cy.contains("#editors tr", "Jane Doe").find(".btn .if-delete").click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains("Are you sure you want to remove this editor?").should(
-            "be.visible",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.contains("#editors", "Jane Doe").should("not.exist");
@@ -317,13 +295,6 @@ describe("Editing publication people & affiliations", () => {
         .find(".btn .if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(
-            "Are you sure you want to remove this supervisor?",
-          ).should("be.visible");
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.contains("#supervisors", "Jane Doe").should("not.exist");
@@ -428,14 +399,6 @@ describe("Editing publication people & affiliations", () => {
         .find(".if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this department from the publication?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#departments-body .list-group-item-text h4")

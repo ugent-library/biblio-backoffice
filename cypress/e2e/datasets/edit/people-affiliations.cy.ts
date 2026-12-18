@@ -68,13 +68,6 @@ describe("Editing dataset people & affiliations", () => {
         .find(".btn .if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains("Are you sure you want to remove this creator?").should(
-            "be.visible",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#authors tbody tr")
@@ -83,13 +76,6 @@ describe("Editing dataset people & affiliations", () => {
         .find(".btn .if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains("Are you sure you want to remove this creator?").should(
-            "be.visible",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.contains("#authors", "Jane Dow").should("not.exist");
@@ -113,7 +99,6 @@ describe("Editing dataset people & affiliations", () => {
 
       cy.contains(".nav-item", "People & Affiliations").click();
       cy.contains("#authors tr", "John Doe").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion").closeModal("Delete");
 
       cy.ensureModal(
         "Can't delete this contributor due to the following errors",
@@ -275,14 +260,6 @@ describe("Editing dataset people & affiliations", () => {
         .find(".if-delete")
         .click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this department from the dataset?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#departments-body .list-group-item-text h4")
