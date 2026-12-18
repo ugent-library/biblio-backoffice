@@ -1,11 +1,40 @@
 package dataset
 
 import (
+	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/models"
 )
 
 templ ReviewerTagsBody(c *ctx.Ctx, dataset *models.Dataset) {
+	<div class="card-header">
+		<div class="bc-toolbar">
+			<div class="bc-toolbar-left">
+				<h3 class="card-title">Librarian tags</h3>
+			</div>
+			<div class="bc-toolbar-right">
+				<button
+					class="btn btn-link btn-link-muted me-6"
+					type="button"
+					hx-delete={ c.PathTo("dataset_clear_reviewer_tags", "id", dataset.ID).String() }
+					hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
+					hx-swap="none"
+				>
+					<i class="if if-close"></i>
+					<div class="btn-text">Clear</div>
+				</button>
+				<button
+					class="btn btn-outline-primary"
+					type="button"
+					hx-get={ c.PathTo("dataset_edit_reviewer_tags", "id", dataset.ID).String() }
+					hx-target="#modals"
+				>
+					<i class="if if-edit"></i>
+					<div class="btn-text">Edit</div>
+				</button>
+			</div>
+		</div>
+	</div>
 	<div class="card-body">
 		<div class="badge-list">
 			for _, tag := range dataset.ReviewerTags {

@@ -49,6 +49,25 @@ describe("Editing dataset Biblio messages", () => {
         );
       });
     });
+
+    it("should be possible to clear the Biblio message", () => {
+      cy.updateFields(
+        "Messages from and for Biblio team",
+        () => {
+          cy.setFieldByLabel("Message", "message to clear");
+        },
+        true,
+      );
+
+      cy.get("#message-body").should("contain", "message to clear");
+
+      cy.contains(".card", "Messages from and for Biblio team")
+        .contains(".btn", "Clear")
+        .click();
+
+      cy.ensureNoModal();
+      cy.get("#message-body").should("not.contain", "message to clear");
+    });
   });
 
   describe("as librarian", () => {
@@ -157,6 +176,37 @@ describe("Editing dataset Biblio messages", () => {
           "Librarian note",
         );
       });
+    });
+
+    it("should be possible to clear librarian tags and notes", () => {
+      cy.updateFields(
+        "Librarian tags",
+        () => {
+          cy.setFieldByLabel("Librarian tags", "tag to clear{enter}");
+
+          // Give Tagify a bit of time to process this
+          cy.wait(50);
+        },
+        true,
+      );
+
+      cy.contains(".card", "Librarian tags").contains(".btn", "Clear").click();
+
+      cy.ensureNoModal();
+      cy.get("#reviewer-tags-body .badge").should("not.exist");
+
+      cy.updateFields(
+        "Librarian note",
+        () => {
+          cy.setFieldByLabel("Librarian note", "note to clear");
+        },
+        true,
+      );
+
+      cy.contains(".card", "Librarian note").contains(".btn", "Clear").click();
+
+      cy.ensureNoModal();
+      cy.get("#reviewer-note-body").should("not.contain", "note to clear");
     });
   });
 });

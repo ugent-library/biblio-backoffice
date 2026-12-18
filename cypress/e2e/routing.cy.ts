@@ -228,6 +228,8 @@ describe("Authorization", () => {
     testForbiddenPublicationRoute("/reviewer-tags", "PUT");
     testForbiddenPublicationRoute("/reviewer-note/edit");
     testForbiddenPublicationRoute("/reviewer-note", "PUT");
+    testForbiddenPublicationRoute("/reviewer-tags", "DELETE");
+    testForbiddenPublicationRoute("/reviewer-note", "DELETE");
   });
 
   it("should not be possible to edit dataset reviewer tags and notes as a regular user", () => {
@@ -239,6 +241,8 @@ describe("Authorization", () => {
     testForbiddenDatasetRoute("/reviewer-tags", "PUT");
     testForbiddenDatasetRoute("/reviewer-note/edit");
     testForbiddenDatasetRoute("/reviewer-note", "PUT");
+    testForbiddenDatasetRoute("/reviewer-tags", "DELETE");
+    testForbiddenDatasetRoute("/reviewer-note", "DELETE");
   });
 
   type HttpMethods = ("GET" | "PUT" | "POST" | "DELETE")[];
