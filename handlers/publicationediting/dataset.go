@@ -98,29 +98,6 @@ func CreateDataset(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(publicationviews.DatasetsBodySelector, publicationviews.DatasetsBody(c, publication, relatedDatasets)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteDataset(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	publication := ctx.GetPublication(r)
-
-	b := BindDeleteDataset{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != publication.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this dataset from the publication?",
-		DeleteUrl:  c.PathTo("publication_delete_dataset", "id", publication.ID, "dataset_id", b.DatasetID),
-		SnapshotID: publication.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteDataset(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	publication := ctx.GetPublication(r)
@@ -132,7 +109,7 @@ func DeleteDataset(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !publication.HasRelatedDataset(b.DatasetID) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 
