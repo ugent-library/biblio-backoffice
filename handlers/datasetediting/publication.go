@@ -113,6 +113,11 @@ func DeletePublication(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !dataset.HasRelatedPublication(p.ID) {
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
+		return
+	}
+
 	// TODO handle validation errors
 	// TODO pass If-Match
 	// TODO handle conflict
