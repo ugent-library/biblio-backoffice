@@ -516,7 +516,7 @@ func DeleteContributor(w http.ResponseWriter, r *http.Request) {
 
 	if validationErrs := p.Validate(); validationErrs != nil {
 		errors := localize.ValidationErrors(c.Loc, validationErrs.(*okay.Errors))
-		views.ReplaceModal(views.FormErrorsDialog("Can't delete this contributor due to the following errors", errors)).Render(r.Context(), w)
+		views.ShowModal(views.FormErrorsDialog("Can't delete this contributor due to the following errors", errors)).Render(r.Context(), w)
 		return
 	}
 
@@ -524,7 +524,7 @@ func DeleteContributor(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

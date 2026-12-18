@@ -209,7 +209,7 @@ templ ContributorColumns(c *ctx.Ctx, dataset *models.Dataset, role string, posit
 					type="button"
 					class="btn btn-default"
 					hx-delete={ c.PathTo("dataset_delete_contributor", "id", dataset.ID, "role", role, "position", fmt.Sprint(position)).String() }
-					hx-swap="none"
+					hx-target="#modals"
 					if dataset.SnapshotID != "" {
 						hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 					}
@@ -250,7 +250,7 @@ templ DepartmentsBody(c *ctx.Ctx, dataset *models.Dataset) {
 											type="button"
 											class="btn btn-default"
 											hx-delete={ c.PathTo("dataset_delete_department", "id", dataset.ID, "department_id", rel.OrganizationID).String() }
-											hx-swap="none"
+											hx-target="#modals"
 											if dataset.SnapshotID != "" {
 												hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 											}

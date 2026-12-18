@@ -124,7 +124,7 @@ templ ProjectsBody(c *ctx.Ctx, dataset *models.Dataset) {
 												class="dropdown-item"
 												type="button"
 												hx-delete={ c.PathTo("dataset_delete_project", "id", dataset.ID, "project_id", url.PathEscape(rel.ProjectID)).String() }
-												hx-swap="none"
+												hx-target="#modals"
 												if dataset.SnapshotID != "" {
 													hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 												}

@@ -243,7 +243,7 @@ templ ContributorColumns(c *ctx.Ctx, p *models.Publication, role string, positio
 					type="button"
 					class="btn btn-default"
 					hx-delete={ c.PathTo("publication_delete_contributor", "id", p.ID, "role", role, "position", fmt.Sprint(position)).String() }
-					hx-swap="none"
+					hx-target="#modals"
 					if p.SnapshotID != "" {
 						hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 					}
@@ -284,7 +284,7 @@ templ DepartmentsBody(c *ctx.Ctx, p *models.Publication) {
 											type="button"
 											class="btn btn-default"
 											hx-delete={ c.PathTo("publication_delete_department", "id", p.ID, "department_id", rel.OrganizationID).String() }
-											hx-swap="none"
+											hx-target="#modals"
 											if p.SnapshotID != "" {
 												hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 											}
