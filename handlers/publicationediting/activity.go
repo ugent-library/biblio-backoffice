@@ -171,3 +171,72 @@ func UpdateReviewerNote(w http.ResponseWriter, r *http.Request) {
 
 	views.CloseModalAndReplace(publicationviews.ReviewerNoteBodySelector, publicationviews.ReviewerNoteBody(c, p)).Render(r.Context(), w)
 }
+
+func ClearMessage(w http.ResponseWriter, r *http.Request) {
+	c := ctx.Get(r)
+	p := ctx.GetPublication(r)
+	p.Message = ""
+
+	err := c.Repo.UpdatePublication(r.Header.Get("If-Match"), p, c.User)
+
+	var conflict *snapstore.Conflict
+	if errors.As(err, &conflict) {
+		w.Header().Add("HX-Retarget", "#modals")
+		w.Header().Add("HX-Reswap", "innerHTML")
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		return
+	}
+
+	if err != nil {
+		c.HandleError(w, r, err)
+		return
+	}
+
+	views.Replace(publicationviews.MessageBodySelector, publicationviews.MessageBody(c, p)).Render(r.Context(), w)
+}
+
+func ClearReviewerTags(w http.ResponseWriter, r *http.Request) {
+	c := ctx.Get(r)
+	p := ctx.GetPublication(r)
+	p.ReviewerTags = nil
+
+	err := c.Repo.UpdatePublication(r.Header.Get("If-Match"), p, c.User)
+
+	var conflict *snapstore.Conflict
+	if errors.As(err, &conflict) {
+		w.Header().Add("HX-Retarget", "#modals")
+		w.Header().Add("HX-Reswap", "innerHTML")
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		return
+	}
+
+	if err != nil {
+		c.HandleError(w, r, err)
+		return
+	}
+
+	views.Replace(publicationviews.ReviewerTagsBodySelector, publicationviews.ReviewerTagsBody(c, p)).Render(r.Context(), w)
+}
+
+func ClearReviewerNote(w http.ResponseWriter, r *http.Request) {
+	c := ctx.Get(r)
+	p := ctx.GetPublication(r)
+	p.ReviewerNote = ""
+
+	err := c.Repo.UpdatePublication(r.Header.Get("If-Match"), p, c.User)
+
+	var conflict *snapstore.Conflict
+	if errors.As(err, &conflict) {
+		w.Header().Add("HX-Retarget", "#modals")
+		w.Header().Add("HX-Reswap", "innerHTML")
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		return
+	}
+
+	if err != nil {
+		c.HandleError(w, r, err)
+		return
+	}
+
+	views.Replace(publicationviews.ReviewerNoteBodySelector, publicationviews.ReviewerNoteBody(c, p)).Render(r.Context(), w)
+}

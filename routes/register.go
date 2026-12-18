@@ -426,6 +426,7 @@ func Register(c Config) {
 							// activity
 							r.Get("/message/edit", publicationediting.EditMessage).Name("publication_edit_message")
 							r.Put("/message", publicationediting.UpdateMessage).Name("publication_update_message")
+							r.Delete("/message", publicationediting.ClearMessage).Name("publication_clear_message")
 
 							// publish
 							r.Get("/publish/confirm", publicationediting.ConfirmPublish).Name("publication_confirm_publish")
@@ -447,8 +448,10 @@ func Register(c Config) {
 							// activity
 							r.Get("/reviewer-tags/edit", publicationediting.EditReviewerTags).Name("publication_edit_reviewer_tags")
 							r.Put("/reviewer-tags", publicationediting.UpdateReviewerTags).Name("publication_update_reviewer_tags")
+							r.Delete("/reviewer-tags", publicationediting.ClearReviewerTags).Name("publication_clear_reviewer_tags")
 							r.Get("/reviewer-note/edit", publicationediting.EditReviewerNote).Name("publication_edit_reviewer_note")
 							r.Put("/reviewer-note", publicationediting.UpdateReviewerNote).Name("publication_update_reviewer_note")
+							r.Delete("/reviewer-note", publicationediting.ClearReviewerNote).Name("publication_clear_reviewer_note")
 
 							// (un)lock publication
 							r.Post("/lock", publicationediting.Lock).Name("publication_lock")
@@ -534,6 +537,7 @@ func Register(c Config) {
 							// activity
 							r.Get("/message/edit", datasetediting.EditMessage).Name("dataset_edit_message")
 							r.Put("/message", datasetediting.UpdateMessage).Name("dataset_update_message")
+							r.Delete("/message", datasetediting.ClearMessage).Name("dataset_clear_message")
 
 							// publish
 							r.Get("/publish/confirm", datasetediting.ConfirmPublish).Name("dataset_confirm_publish")
@@ -580,8 +584,10 @@ func Register(c Config) {
 							// activity
 							r.Get("/reviewer-tags/edit", datasetediting.EditReviewerTags).Name("dataset_edit_reviewer_tags")
 							r.Put("/reviewer-tags", datasetediting.UpdateReviewerTags).Name("dataset_update_reviewer_tags")
+							r.Delete("/reviewer-tags", datasetediting.ClearReviewerTags).Name("dataset_clear_reviewer_tags")
 							r.Get("/reviewer-note/edit", datasetediting.EditReviewerNote).Name("dataset_edit_reviewer_note")
 							r.Put("/reviewer-note", datasetediting.UpdateReviewerNote).Name("dataset_update_reviewer_note")
+							r.Delete("/reviewer-note", datasetediting.ClearReviewerNote).Name("dataset_clear_reviewer_note")
 
 							// (un)lock dataset
 							r.Post("/lock", datasetediting.Lock).Name("dataset_lock")
