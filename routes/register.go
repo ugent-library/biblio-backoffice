@@ -516,7 +516,6 @@ func Register(c Config) {
 							r.Get("/publications/add", datasetediting.AddPublication).Name("dataset_add_publication")
 							r.Get("/publications/suggestions", datasetediting.SuggestPublications).Name("dataset_suggest_publications")
 							r.Post("/publications", datasetediting.CreatePublication).Name("dataset_create_publication")
-							r.Get("/{snapshot_id}/publications/{publication_id}/confirm-delete", datasetediting.ConfirmDeletePublication).Name("dataset_confirm_delete_publication")
 							r.Delete("/publications/{publication_id}", datasetediting.DeletePublication).Name("dataset_delete_publication")
 
 							// activity
