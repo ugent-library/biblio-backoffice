@@ -680,7 +680,7 @@ func PageLayout(c *ctx.Ctx, args PageLayoutArgs) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				if c.UserRole == "curator" {
+				if c.Curator() != nil {
 					var templ_7745c5c3_Var47 = []any{"c-sidebar__item", templ.KV("c-sidebar__item--active", c.Nav == "batch")}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_Var47...)
 					if templ_7745c5c3_Err != nil {

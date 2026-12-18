@@ -24,7 +24,7 @@ func Process(w http.ResponseWriter, r *http.Request) {
 	lines := strings.Split(formValue, "\n")
 
 	if len(lines) > 500 {
-		publicationviews.BatchBody(c, formValue, 0, []string{"no more than 500 operations can be processed at a time"})
+		publicationviews.BatchBody(c, formValue, 0, []string{"no more than 500 operations can be processed at a time"}).Render(r.Context(), w)
 		return
 	}
 
@@ -75,7 +75,7 @@ LINES:
 
 		if currentID != "" && id != currentID {
 			var argErr *mutate.ArgumentError
-			err := c.Repo.MutatePublication(currentID, c.User, mutations...)
+			err := c.Repo.MutatePublication(currentID, c.Curator(), mutations...)
 			if err == nil {
 				done++
 			} else if errors.As(err, &argErr) {
@@ -102,7 +102,7 @@ LINES:
 
 	if len(mutations) > 0 {
 		var argErr *mutate.ArgumentError
-		err := c.Repo.MutatePublication(currentID, c.User, mutations...)
+		err := c.Repo.MutatePublication(currentID, c.Curator(), mutations...)
 		if err == nil {
 			done++
 		} else if errors.As(err, &argErr) {

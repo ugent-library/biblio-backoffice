@@ -18,8 +18,29 @@ type SearchArgs struct {
 }
 
 func datasetSearchExportURL(c *ctx.Ctx, searchArgs *models.SearchArgs) *url.URL {
+	args := searchArgs.Clone()
+
+	// the export doesn't know about scopes, use a filter on the person instead
+	if c.UserRole != "curator" {
+		personID := c.User.ID
+		if c.ProxiedPerson != nil {
+			personID = c.ProxiedPerson.ID
+		}
+
+		switch args.FilterFor("scope") {
+		case "created":
+			args.WithFilter("creator_id", personID)
+		case "contributed":
+			args.WithFilter("author_id", personID)
+		case "all":
+			args.WithFilter("creator_id|author_id", personID)
+		}
+		delete(args.Filters, "person")
+		delete(args.Filters, "scope")
+	}
+
 	u := c.PathTo("export_datasets", "format", "xlsx")
-	q, _ := bind.EncodeQuery(searchArgs)
+	q, _ := bind.EncodeQuery(args)
 	u.RawQuery = q.Encode()
 	return u
 }
@@ -142,7 +163,7 @@ templ Search(c *ctx.Ctx, args *SearchArgs) {
 									<div class="btn-text">Add Dataset</div>
 								</a>
 							</div>
-							if c.UserRole == "curator" {
+							if c.Curator() != nil {
 								<div class="bc-toolbar-item">
 									<div class="dropdown dropleft">
 										<button class="btn btn-outline-primary btn-icon-only" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
