@@ -91,14 +91,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering publication authors after removing one in another session", () => {
-      // Delete the second author by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Author 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second author by AJAX call, without refreshing the page
+      cy.contains("tr", "Author 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 authors
       verifyContributors("#contributors-author-table", [
@@ -254,14 +250,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering publication editors after removing one in another session", () => {
-      // Delete the second editor by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Editor 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second editor by AJAX call, without refreshing the page
+      cy.contains("tr", "Editor 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 editors
       verifyContributors("#contributors-editor-table", [
@@ -419,14 +411,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering publication supervisors after removing one in another session", () => {
-      // Delete the second supervisor by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Supervisor 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second supervisor by AJAX call, without refreshing the page
+      cy.contains("tr", "Supervisor 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 supervisors
       verifyContributors("#contributors-supervisor-table", [
@@ -587,14 +575,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering dataset creators after removing one in another session", () => {
-      // Delete the second creator by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Creator 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second creator by AJAX call, without refreshing the page
+      cy.contains("tr", "Creator 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 creators
       verifyContributors("#contributors-author-table", [

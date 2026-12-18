@@ -49,8 +49,6 @@ describe("Issue #1724: Cannot remove projects from records", () => {
         cy.contains(".dropdown-item", "Remove from publication").click();
       });
 
-    cy.ensureModal("Confirm deletion").closeModal("Delete");
-
     cy.ensureNoModal();
     cy.get("#projects-body .list-group-item").should("have.length", 0);
   });
@@ -96,8 +94,6 @@ describe("Issue #1724: Cannot remove projects from records", () => {
         cy.get(".btn .if-more").click();
         cy.contains(".dropdown-item", "Remove from dataset").click();
       });
-
-    cy.ensureModal("Confirm deletion").closeModal("Delete");
 
     cy.ensureNoModal();
     cy.get("#projects-body .list-group-item").should("have.length", 0);

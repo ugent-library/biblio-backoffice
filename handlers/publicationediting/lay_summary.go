@@ -160,29 +160,6 @@ func UpdateLaySummary(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(publicationviews.LaySummariesBodySelector, publicationviews.LaySummariesBody(c, p)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteLaySummary(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	p := ctx.GetPublication(r)
-
-	var b BindDeleteLaySummary
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != p.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this lay summary?",
-		DeleteUrl:  c.PathTo("publication_delete_lay_summary", "id", p.ID, "lay_summary_id", b.LaySummaryID),
-		SnapshotID: p.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteLaySummary(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	p := ctx.GetPublication(r)
@@ -199,7 +176,7 @@ func DeleteLaySummary(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

@@ -106,7 +106,6 @@ describe("Publishing publications", () => {
 
       // Delete interal author
       cy.get("#authors button:has(.if-delete)").click();
-      cy.ensureModal("Confirm deletion").closeModal("Delete");
 
       // Add external author
       cy.addAuthor("John", "Doe", { external: true });

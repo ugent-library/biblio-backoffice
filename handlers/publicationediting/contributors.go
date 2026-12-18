@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
@@ -499,24 +498,6 @@ func UpdateContributor(w http.ResponseWriter, r *http.Request) {
 	).Render(r.Context(), w)
 }
 
-func ConfirmDeleteContributor(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	publication := ctx.GetPublication(r)
-
-	b := BindDeleteContributor{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   fmt.Sprintf("Are you sure you want to remove this %s?", c.Loc.Get("publication.contributor.role."+b.Role)),
-		DeleteUrl:  c.PathTo("publication_delete_contributor", "id", publication.ID, "role", b.Role, "position", strconv.Itoa(b.Position)),
-		SnapshotID: publication.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteContributor(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 
@@ -535,7 +516,7 @@ func DeleteContributor(w http.ResponseWriter, r *http.Request) {
 
 	if validationErrs := p.Validate(); validationErrs != nil {
 		errors := localize.ValidationErrors(c.Loc, validationErrs.(*okay.Errors))
-		views.ReplaceModal(views.FormErrorsDialog("Can't delete this contributor due to the following errors", errors)).Render(r.Context(), w)
+		views.ShowModal(views.FormErrorsDialog("Can't delete this contributor due to the following errors", errors)).Render(r.Context(), w)
 		return
 	}
 
@@ -543,7 +524,7 @@ func DeleteContributor(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

@@ -505,14 +505,6 @@ describe("Editing publication description", () => {
         .click();
       cy.contains(".dropdown-item", "Remove from publication").click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this project from the publication?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#projects-body").should("contain", "No projects");
@@ -615,14 +607,6 @@ describe("Editing publication description", () => {
         cy.contains("button", "Delete").click();
       });
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this abstract?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#abstracts-body").should("contain", "No abstracts");
@@ -699,14 +683,6 @@ describe("Editing publication description", () => {
         cy.contains("button", "Delete").click();
       });
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this link?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#links-body").should("contain", "No links");
@@ -809,14 +785,6 @@ describe("Editing publication description", () => {
         cy.contains("button", "Delete").click();
       });
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this lay summary?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#lay-summaries-body").should("contain", "No lay summaries");

@@ -126,14 +126,6 @@ describe("Editing dataset description", () => {
         .click();
       cy.contains(".dropdown-item", "Remove from dataset").click();
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this project from the dataset?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#projects-body").should("contain", "No projects");
@@ -231,14 +223,6 @@ describe("Editing dataset description", () => {
         cy.contains("button", "Delete").click();
       });
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this abstract?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#abstracts-body").should("contain", "No abstracts");
@@ -253,13 +237,13 @@ describe("Editing dataset description", () => {
         "Add abstract",
       );
 
+      // Delete the abstract by AJAX call, without refreshing the page
+      cy.contains("#abstracts-body .dropdown-item", "Delete").triggerHtmx(
+        "hx-delete",
+      );
+
       cy.get("#abstracts-body .if-more").click();
       cy.contains("#abstracts-body .dropdown-item", "Delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Delete");
       cy.verifyConflictErrorDialog("dataset").closeModal("Close");
       cy.ensureNoModal();
 
@@ -339,14 +323,6 @@ describe("Editing dataset description", () => {
         cy.contains("button", "Delete").click();
       });
 
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.get(".modal-body").should(
-            "contain",
-            "Are you sure you want to remove this link?",
-          );
-        })
-        .closeModal("Delete");
       cy.ensureNoModal();
 
       cy.get("#links-body").should("contain", "No links");

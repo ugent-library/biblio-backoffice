@@ -177,29 +177,6 @@ func UpdateAbstract(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(datasetviews.AbstractsBodySelector, datasetviews.AbstractsBody(c, d)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteAbstract(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	d := ctx.GetDataset(r)
-
-	var b BindDeleteAbstract
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != d.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this abstract?",
-		DeleteUrl:  c.PathTo("dataset_delete_abstract", "id", d.ID, "abstract_id", b.AbstractID),
-		SnapshotID: d.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteAbstract(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 
@@ -216,7 +193,7 @@ func DeleteAbstract(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 
