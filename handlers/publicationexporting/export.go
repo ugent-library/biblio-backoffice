@@ -35,15 +35,19 @@ func ExportByCurationSearch(w http.ResponseWriter, r *http.Request) {
 
 	// when curator views as other user
 	if c.OriginalUser != nil {
+		personID := c.User.ID
+		if c.ProxiedPerson != nil {
+			personID = c.ProxiedPerson.ID
+		}
 		switch searchArgs.FilterFor("scope") {
 		case "created":
-			searcher = searcher.WithScope("creator_id", c.User.ID)
+			searcher = searcher.WithScope("creator_id", personID)
 		case "contributed":
-			searcher = searcher.WithScope("author_id", c.User.ID)
+			searcher = searcher.WithScope("author_id", personID)
 		case "supervised":
-			searcher = searcher.WithScope("supervisor_id", c.User.ID)
+			searcher = searcher.WithScope("supervisor_id", personID)
 		case "all":
-			searcher = searcher.WithScope("creator_id|author_id|supervisor_id", c.User.ID)
+			searcher = searcher.WithScope("creator_id|author_id|supervisor_id", personID)
 		default:
 			c.HandleError(w, r, httperror.BadRequest.Wrap(fmt.Errorf("unknown scope: %s", searchArgs.FilterFor("scope"))))
 			return
