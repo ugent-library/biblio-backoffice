@@ -17,9 +17,17 @@ type snapshotFunc func() string
 
 // TrackPublicationSnapshot and TrackDatasetSnapshot make the response carry
 // SnapshotHeader when the handler changed the record's snapshot id, i.e. after
-// a successful update. Conflicts, validation errors and other responses that
-// leave the record untouched do not send it, so the page keeps the snapshot it
-// was built from. They must come after SetPublication or SetDataset.
+// a successful update, and the request's If-Match was the snapshot id the
+// record had before that update. Only then is the new snapshot exactly what the
+// page had plus this change.
+//
+// Conflicts, validation errors and other responses that leave the record
+// untouched do not send it, so the page keeps the snapshot it was built from.
+// Neither do updates from a page that was already out of date: some handlers
+// save without checking If-Match, and the page must not take over a snapshot
+// that includes changes it has not seen.
+//
+// They must come after SetPublication or SetDataset.
 func TrackPublicationSnapshot(next http.Handler) http.Handler {
 	return trackSnapshot(next, func(r *http.Request) snapshotFunc {
 		p := GetPublication(r)
@@ -41,7 +49,13 @@ func TrackDatasetSnapshot(next http.Handler) http.Handler {
 func trackSnapshot(next http.Handler, snapshotOf func(*http.Request) snapshotFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		current := snapshotOf(r)
-		sw := &snapshotWriter{ResponseWriter: w, current: current, initial: current()}
+		initial := current()
+		sw := &snapshotWriter{
+			ResponseWriter: w,
+			current:        current,
+			initial:        initial,
+			upToDate:       initial != "" && r.Header.Get("If-Match") == initial,
+		}
 		next.ServeHTTP(sw, r.WithContext(context.WithValue(r.Context(), snapshotKey, current)))
 	})
 }
@@ -63,9 +77,10 @@ func SendSnapshot(next http.Handler) http.Handler {
 
 type snapshotWriter struct {
 	http.ResponseWriter
-	current snapshotFunc
-	initial string
-	done    bool
+	current  snapshotFunc
+	initial  string
+	upToDate bool // the request's If-Match was the snapshot id at its start
+	done     bool
 }
 
 func (w *snapshotWriter) setHeader() {
@@ -73,6 +88,9 @@ func (w *snapshotWriter) setHeader() {
 		return
 	}
 	w.done = true
+	if !w.upToDate {
+		return
+	}
 	if id := w.current(); id != "" && id != w.initial {
 		w.Header().Set(SnapshotHeader, id)
 	}
