@@ -270,6 +270,11 @@ func Register(c Config) {
 
 					// change user role
 					r.Put("/role/{role}", authenticating.UpdateRole).Name("update_role")
+
+					// publication batch operations
+					r.With(ctx.SetNav("batch")).
+						Get("/publication/batch", publicationbatch.Show).Name("publication_batch")
+					r.Post("/publication/batch", publicationbatch.Process).Name("publication_process_batch")
 				})
 
 				// curator only routes, also when viewing as another user
@@ -281,11 +286,6 @@ func Register(c Config) {
 
 					// export publications
 					r.Get("/publication.{format}", publicationexporting.ExportByCurationSearch).Name("export_publications")
-
-					// publication batch operations
-					r.With(ctx.SetNav("batch")).
-						Get("/publication/batch", publicationbatch.Show).Name("publication_batch")
-					r.Post("/publication/batch", publicationbatch.Process).Name("publication_process_batch")
 				})
 
 				// delete impersonation

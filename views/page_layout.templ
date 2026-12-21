@@ -238,7 +238,7 @@ templ PageLayout(c *ctx.Ctx, args PageLayoutArgs) {
 													</a>
 												</li>
 											}
-											if c.Curator() != nil {
+											if c.UserRole == "curator" {
 												<li class={ "c-sidebar__item", templ.KV("c-sidebar__item--active", c.Nav == "batch") }>
 													<a href={ templ.URL(c.PathTo("publication_batch").String()) }>
 														<span class="c-sidebar__icon">
