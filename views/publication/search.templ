@@ -18,31 +18,8 @@ type SearchArgs struct {
 }
 
 func publicationSearchExportURL(c *ctx.Ctx, searchArgs *models.SearchArgs) *url.URL {
-	args := searchArgs.Clone()
-
-	// the export doesn't know about scopes, use a filter on the person instead
-	if c.UserRole != "curator" {
-		personID := c.User.ID
-		if c.ProxiedPerson != nil {
-			personID = c.ProxiedPerson.ID
-		}
-
-		switch args.FilterFor("scope") {
-		case "created":
-			args.WithFilter("creator_id", personID)
-		case "contributed":
-			args.WithFilter("author_id", personID)
-		case "supervised":
-			args.WithFilter("supervisor_id", personID)
-		case "all":
-			args.WithFilter("creator_id|author_id|supervisor_id", personID)
-		}
-		delete(args.Filters, "person")
-		delete(args.Filters, "scope")
-	}
-
 	u := c.PathTo("export_publications", "format", "xlsx")
-	q, _ := bind.EncodeQuery(args)
+	q, _ := bind.EncodeQuery(searchArgs)
 	u.RawQuery = q.Encode()
 	return u
 }

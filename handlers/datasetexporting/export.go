@@ -33,6 +33,24 @@ func ExportByCurationSearch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	searcher := c.DatasetSearchIndex.WithScope("status", "private", "public", "returned")
+
+	// when curator views as other user
+	if c.OriginalUser != nil {
+		switch searchArgs.FilterFor("scope") {
+		case "created":
+			searcher = searcher.WithScope("creator_id", c.User.ID)
+		case "contributed":
+			searcher = searcher.WithScope("author_id", c.User.ID)
+		case "all":
+			searcher = searcher.WithScope("creator_id|author_id", c.User.ID)
+		default:
+			c.HandleError(w, r, httperror.BadRequest.Wrap(fmt.Errorf("unknown scope: %s", searchArgs.FilterFor("scope"))))
+			return
+		}
+	}
+	delete(searchArgs.Filters, "person")
+	delete(searchArgs.Filters, "scope")
+
 	searcherErr := searcher.Each(searchArgs, 10000, func(dataset *models.Dataset) {
 		exporter.Add(dataset)
 	})
