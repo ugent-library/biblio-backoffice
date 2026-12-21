@@ -1,7 +1,6 @@
 package dataset
 
 import (
-	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
 	"github.com/ugent-library/biblio-backoffice/models"
@@ -61,7 +60,6 @@ templ EditReviewerNoteDialog(c *ctx.Ctx, args EditReviewerNoteDialogArgs) {
 								name="create"
 								class="btn btn-primary"
 								hx-put={ c.PathTo("dataset_update_reviewer_note", "id", args.Dataset.ID).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Dataset.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

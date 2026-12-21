@@ -81,7 +81,6 @@ templ EditAbstractDialog(c *ctx.Ctx, args EditAbstractDialogArgs) {
 								} else {
 									hx-put={ c.PathTo("dataset_update_abstract", "id", args.Dataset.ID, "abstract_id", args.Abstract.ID).String() }
 								}
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Dataset.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

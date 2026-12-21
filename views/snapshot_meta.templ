@@ -1,0 +1,8 @@
+package views
+
+// SnapshotMeta holds the snapshot id of the record a page edits.
+// assets/js/ui/snapshot.js sends it as If-Match with every htmx request
+// to recordURL and keeps it up to date with the X-Snapshot-ID response header.
+templ SnapshotMeta(recordURL string, snapshotID string) {
+	<meta name="snapshot-id" content={ snapshotID } data-record-url={ recordURL }/>
+}

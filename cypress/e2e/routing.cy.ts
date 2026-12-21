@@ -100,7 +100,7 @@ describe("Authorization", () => {
     testForbiddenPublicationRoute("/refresh-files");
     testForbiddenPublicationRoute("/files/file-123/refresh-form");
     testForbiddenPublicationRoute("/files/file-123", "PUT", "DELETE");
-    testForbiddenPublicationRoute("/snapshot123/files/file-123/confirm-delete");
+    testForbiddenPublicationRoute("/files/file-123/confirm-delete");
   });
 
   it("should not be possible to edit or delete datasets from another user", () => {

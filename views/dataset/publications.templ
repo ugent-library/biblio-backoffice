@@ -4,7 +4,6 @@ import (
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/models"
 	publicationsummaryviews "github.com/ugent-library/biblio-backoffice/views/publication/summary"
-	"fmt"
 )
 
 const PublicationsBodySelector = "#publications-body"
@@ -83,9 +82,6 @@ templ PublicationsBody(c *ctx.Ctx, dataset *models.Dataset, relatedPublications 
 												type="button"
 												hx-delete={ c.PathTo("dataset_delete_publication", "id", dataset.ID, "publication_id", pub.ID).String() }
 												hx-target="#modals"
-												if dataset.SnapshotID != "" {
-													hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
-												}
 											>
 												<i class="if if-delete"></i>
 												<span class="btn-text">Remove link</span>
@@ -131,9 +127,6 @@ templ publicationSummaryActions(c *ctx.Ctx, dataset *models.Dataset, pub *models
 						type="button"
 						hx-delete={ c.PathTo("dataset_delete_publication", "id", dataset.ID, "publication_id", pub.ID).String() }
 						hx-target="#modals"
-						if dataset.SnapshotID != "" {
-							hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
-						}
 					>
 						<i class="if if-delete"></i>
 						<span class="btn-text">Remove link</span>

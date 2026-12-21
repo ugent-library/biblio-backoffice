@@ -1,7 +1,6 @@
 package publication
 
 import (
-	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
 	"github.com/ugent-library/biblio-backoffice/models"
@@ -92,7 +91,6 @@ templ EditConferenceDialog(c *ctx.Ctx, p *models.Publication, conflict bool, err
 								name="create"
 								class="btn btn-primary"
 								hx-put={ c.PathTo("publication_update_conference", "id", p.ID).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

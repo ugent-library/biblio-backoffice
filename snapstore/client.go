@@ -262,21 +262,23 @@ func (store *Store) ImportSnapshot(snapshot *Snapshot, options Options) error {
 	return err
 }
 
-func (s *Store) Add(id string, data any, o Options) error {
+// Add stores data as the new current snapshot of id, whatever the current
+// snapshot is, and returns the new snapshot id.
+func (s *Store) Add(id string, data any, o Options) (string, error) {
 	if id == "" {
-		return errors.New("id is empty")
+		return "", errors.New("id is empty")
 	}
 
 	d, err := json.Marshal(data)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	ctx, db := s.ctxAndDb(o)
 
 	tx, err := db.Begin(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer tx.Rollback(ctx)
 
@@ -286,26 +288,25 @@ func (s *Store) Add(id string, data any, o Options) error {
 	WHERE id = $2 AND date_until IS null`
 
 	if _, err := tx.Exec(ctx, sqlUpdate, now, id); err != nil {
-		return err
+		return "", err
 	}
 
 	sqlInsert := `INSERT INTO ` + s.table + `(snapshot_id, id, data, date_from) VALUES ($1, $2, $3, $4)`
 
 	newSnapshotID, err := s.generateID()
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	if _, err = tx.Exec(ctx, sqlInsert, newSnapshotID, id, d, now); err != nil {
-		return err
+		return "", err
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return err
+		return "", err
 	}
 
-	return nil
-
+	return newSnapshotID, nil
 }
 
 func (s *Store) GetCurrentSnapshot(id string, o Options) (*Snapshot, error) {

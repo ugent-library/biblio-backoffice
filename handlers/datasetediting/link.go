@@ -22,8 +22,7 @@ type BindLink struct {
 }
 
 type BindDeleteLink struct {
-	LinkID     string `path:"link_id"`
-	SnapshotID string `path:"snapshot_id"`
+	LinkID string `path:"link_id"`
 }
 
 func AddLink(w http.ResponseWriter, r *http.Request) {

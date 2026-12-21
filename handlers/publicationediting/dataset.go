@@ -18,8 +18,7 @@ type BindDataset struct {
 	DatasetID string `form:"dataset_id"`
 }
 type BindDeleteDataset struct {
-	DatasetID  string `path:"dataset_id"`
-	SnapshotID string `path:"snapshot_id"`
+	DatasetID string `path:"dataset_id"`
 }
 
 func AddDataset(w http.ResponseWriter, r *http.Request) {
@@ -82,13 +81,6 @@ func CreateDataset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Refresh the ctx.Publication: it still carries the old snapshotID
-	publication, err = c.Repo.GetPublication(publication.ID)
-	if err != nil {
-		c.HandleError(w, r, err)
-		return
-	}
-
 	relatedDatasets, err := c.Repo.GetVisiblePublicationDatasets(c.User, publication)
 	if err != nil {
 		c.HandleError(w, r, err)
@@ -125,13 +117,6 @@ func DeleteDataset(w http.ResponseWriter, r *http.Request) {
 	// TODO handle conflict
 	err = c.Repo.RemovePublicationDataset(publication, d, c.User)
 
-	if err != nil {
-		c.HandleError(w, r, err)
-		return
-	}
-
-	// Refresh the ctx.Publication: it still carries the old snapshotID
-	publication, err = c.Repo.GetPublication(publication.ID)
 	if err != nil {
 		c.HandleError(w, r, err)
 		return

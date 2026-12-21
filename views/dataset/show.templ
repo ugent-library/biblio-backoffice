@@ -9,6 +9,7 @@ import (
 templ Show(c *ctx.Ctx, dataset *models.Dataset, redirectURL string) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title: c.Loc.Get("dataset.page.show.title"),
+		Meta:  views.SnapshotMeta(c.PathTo("dataset", "id", dataset.ID).String(), dataset.SnapshotID),
 		Breadcrumbs: []views.Breadcrumb{
 			{LabelID: "datasets", URL: c.PathTo("datasets")},
 			{LabelID: "dataset"},

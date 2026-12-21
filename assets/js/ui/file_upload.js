@@ -1,5 +1,6 @@
 import htmx from "htmx.org/dist/htmx.esm.js";
 import modalError from "./modal_error.js";
+import { snapshotHeaders, updateSnapshot } from "./snapshot.js";
 
 export default function () {
   htmx.onLoad(function (rootEl) {
@@ -13,7 +14,10 @@ export default function () {
           const file = files[0];
           const form = input.closest("form");
           const target = document.querySelector(form.dataset.target);
-          const headers = JSON.parse(form.dataset.headers);
+          const headers = {
+            ...JSON.parse(form.dataset.headers),
+            ...snapshotHeaders(form.action),
+          };
           const maxSize = parseInt(input.dataset.maxSize);
           const maxSizeError = input.dataset.maxSizeError;
 
@@ -58,6 +62,7 @@ export default function () {
             if (req.readyState !== XMLHttpRequest.DONE) return;
 
             hideFormUpload(form);
+            updateSnapshot(form.action, req);
 
             // file created
             if (req.status == 200 || req.status == 201) {

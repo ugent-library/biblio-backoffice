@@ -19,7 +19,6 @@ type BindPublication struct {
 }
 type BindDeletePublication struct {
 	PublicationID string `path:"publication_id"`
-	SnapshotID    string `path:"snapshot_id"`
 }
 
 func AddPublication(w http.ResponseWriter, r *http.Request) {
@@ -80,13 +79,6 @@ func CreatePublication(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Refresh the ctx.Dataset: it still carries the old snapshotID
-	dataset, err = c.Repo.GetDataset(dataset.ID)
-	if err != nil {
-		c.HandleError(w, r, err)
-		return
-	}
-
 	relatedPublications, err := c.Repo.GetVisibleDatasetPublications(c.User, dataset)
 	if err != nil {
 		c.HandleError(w, r, err)
@@ -123,13 +115,6 @@ func DeletePublication(w http.ResponseWriter, r *http.Request) {
 	// TODO handle conflict
 	err = c.Repo.RemovePublicationDataset(p, dataset, c.User)
 
-	if err != nil {
-		c.HandleError(w, r, err)
-		return
-	}
-
-	// Refresh the dataset since it still caries the old snapshotid
-	dataset, err = c.Repo.GetDataset(dataset.ID)
 	if err != nil {
 		c.HandleError(w, r, err)
 		return

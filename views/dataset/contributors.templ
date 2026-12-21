@@ -111,7 +111,6 @@ templ ContributorsBody(c *ctx.Ctx, dataset *models.Dataset, role string) {
 						hx-post={ c.PathTo("dataset_order_contributors", "id", dataset.ID, "role", role).String() }
 						hx-trigger="end"
 						hx-swap="none"
-						hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 						hx-include={ fmt.Sprintf("#contributors-%s-table [name='position']", role) }
 						hx-disinherit="*"
 					}
@@ -210,9 +209,6 @@ templ ContributorColumns(c *ctx.Ctx, dataset *models.Dataset, role string, posit
 					class="btn btn-default"
 					hx-delete={ c.PathTo("dataset_delete_contributor", "id", dataset.ID, "role", role, "position", fmt.Sprint(position)).String() }
 					hx-target="#modals"
-					if dataset.SnapshotID != "" {
-						hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
-					}
 				>
 					<i class="if if-delete"></i>
 				</button>
@@ -251,9 +247,6 @@ templ DepartmentsBody(c *ctx.Ctx, dataset *models.Dataset) {
 											class="btn btn-default"
 											hx-delete={ c.PathTo("dataset_delete_department", "id", dataset.ID, "department_id", rel.OrganizationID).String() }
 											hx-target="#modals"
-											if dataset.SnapshotID != "" {
-												hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
-											}
 										>
 											<i class="if if-delete"></i>
 										</button>

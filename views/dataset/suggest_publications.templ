@@ -25,7 +25,6 @@ templ suggestPublicationSummaryActions(c *ctx.Ctx, dataset *models.Dataset, publ
 			<button
 				class="btn btn-primary"
 				hx-post={ views.URL(c.PathTo("dataset_create_publication", "id", dataset.ID)).String() }
-				hx-headers={ fmt.Sprintf("{\"If-Match\": \"%s\"}", dataset.SnapshotID) }
 				hx-vals={ fmt.Sprintf("{\"publication_id\": \"%s\"}", publication.ID) }
 				hx-swap="none"
 			>Add publication</button>

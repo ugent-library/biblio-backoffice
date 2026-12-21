@@ -20,8 +20,7 @@ type BindProject struct {
 	ProjectID string `form:"project_id"`
 }
 type BindDeleteProject struct {
-	ProjectID  string `path:"project_id"`
-	SnapshotID string `path:"snapshot_id"`
+	ProjectID string `path:"project_id"`
 }
 
 func AddProject(w http.ResponseWriter, r *http.Request) {

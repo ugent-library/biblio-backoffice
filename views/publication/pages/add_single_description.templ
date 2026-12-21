@@ -17,6 +17,7 @@ type AddSingleDescriptionArgs struct {
 templ AddSingleDescription(c *ctx.Ctx, args AddSingleDescriptionArgs) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title:       "Add - Publications - Biblio",
+		Meta:        views.SnapshotMeta(c.PathTo("publication", "id", args.Publication.ID).String(), args.Publication.SnapshotID),
 		Breadcrumbs: addPublicationBreadcrumbs(c),
 	}) {
 		@publicationviews.AddSingleSidebar(c, args.Step)

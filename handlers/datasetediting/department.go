@@ -23,7 +23,6 @@ type BindDepartment struct {
 
 type BindDeleteDepartment struct {
 	DepartmentID string `path:"department_id"`
-	SnapshotID   string `path:"snapshot_id"`
 }
 
 func AddDepartment(w http.ResponseWriter, r *http.Request) {

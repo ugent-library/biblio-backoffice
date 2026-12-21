@@ -1,7 +1,6 @@
 package pages
 
 import (
-	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/models"
 	"github.com/ugent-library/biblio-backoffice/views"
@@ -12,6 +11,7 @@ import (
 templ AddConfirm(c *ctx.Ctx, dataset *models.Dataset) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title:       "Add - Datasets - Biblio",
+		Meta:        views.SnapshotMeta(c.PathTo("dataset", "id", dataset.ID).String(), dataset.SnapshotID),
 		Breadcrumbs: addDatasetBreadcrumbs(c),
 	}) {
 		@datasetviews.AddSidebar(c, 3)
@@ -39,7 +39,6 @@ templ AddConfirm(c *ctx.Ctx, dataset *models.Dataset) {
 							<button
 								class="btn btn-success"
 								hx-post={ c.PathTo("dataset_add_publish", "id", dataset.ID).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 								hx-target="#modals"
 							>
 								<div class="btn-text">Publish to Biblio</div>

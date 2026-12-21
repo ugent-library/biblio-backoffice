@@ -19,6 +19,7 @@ type AddSingleConfirmArgs struct {
 templ AddSingleConfirm(c *ctx.Ctx, args AddSingleConfirmArgs) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title:       "Add - Publications - Biblio",
+		Meta:        views.SnapshotMeta(c.PathTo("publication", "id", args.Publication.ID).String(), args.Publication.SnapshotID),
 		Breadcrumbs: addPublicationBreadcrumbs(c),
 	}) {
 		@publicationviews.AddSingleSidebar(c, args.Step)
@@ -43,7 +44,6 @@ templ AddSingleConfirm(c *ctx.Ctx, args AddSingleConfirmArgs) {
 							<button
 								class="btn btn-success"
 								hx-post={ c.PathTo("publication_add_single_publish", "id", args.Publication.ID).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 								hx-target="#modals"
 							>
 								<div class="btn-text">Publish to Biblio</div>

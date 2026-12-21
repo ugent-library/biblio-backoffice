@@ -71,7 +71,6 @@ templ EditAbstractDialog(c *ctx.Ctx, p *models.Publication, abstract *models.Tex
 								} else {
 									hx-put={ c.PathTo("publication_update_abstract", "id", p.ID, "abstract_id", abstract.ID).String() }
 								}
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

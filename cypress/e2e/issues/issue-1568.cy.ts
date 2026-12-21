@@ -30,10 +30,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering publication authors after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-author-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the authors
             const form = new URLSearchParams();
@@ -44,7 +43,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/publication/${biblioId}/contributors/author/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -189,10 +188,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering publication editors after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-editor-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the editors
             const form = new URLSearchParams();
@@ -203,7 +201,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/publication/${biblioId}/contributors/editor/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -348,10 +346,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering publication supervisors after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-supervisor-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the supervisors
             const form = new URLSearchParams();
@@ -362,7 +359,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/publication/${biblioId}/contributors/supervisor/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -514,10 +511,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering dataset creators after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-author-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the creators
             const form = new URLSearchParams();
@@ -528,7 +524,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/dataset/${biblioId}/contributors/author/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,

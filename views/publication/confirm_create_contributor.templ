@@ -1,7 +1,6 @@
 package publication
 
 import (
-	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
 	"github.com/ugent-library/biblio-backoffice/models"
@@ -81,7 +80,6 @@ templ ConfirmCreateContributor(c *ctx.Ctx, args ConfirmCreateContributorArgs) {
 							<button
 								class="btn btn-outline-primary"
 								hx-post={ c.PathTo("publication_create_contributor", "id", args.Publication.ID, "role", args.Role).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 								hx-include=".modal-body .person-attributes"
 								hx-vals='{"add_next": true}'
 								hx-swap="none"
@@ -93,7 +91,6 @@ templ ConfirmCreateContributor(c *ctx.Ctx, args ConfirmCreateContributorArgs) {
 							<button
 								class="btn btn-primary"
 								hx-post={ c.PathTo("publication_create_contributor", "id", args.Publication.ID, "role", args.Role).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 								hx-include=".modal-body .person-attributes"
 								hx-swap="none"
 							>Save</button>

@@ -77,9 +77,6 @@ templ LaySummariesBody(c *ctx.Ctx, p *models.Publication) {
 													type="button"
 													hx-delete={ c.PathTo("publication_delete_lay_summary", "id", p.ID, "lay_summary_id", l.ID).String() }
 													hx-target="#modals"
-													if p.SnapshotID != "" {
-														hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
-													}
 												>
 													<i class="if if-delete"></i>
 													<span>Delete</span>

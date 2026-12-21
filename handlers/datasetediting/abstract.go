@@ -22,7 +22,6 @@ type BindAbstract struct {
 
 type BindDeleteAbstract struct {
 	AbstractID string `path:"abstract_id"`
-	SnapshotID string `path:"snapshot_id"`
 }
 
 func AddAbstract(w http.ResponseWriter, r *http.Request) {

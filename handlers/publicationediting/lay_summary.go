@@ -22,7 +22,6 @@ type BindLaySummary struct {
 
 type BindDeleteLaySummary struct {
 	LaySummaryID string `path:"lay_summary_id"`
-	SnapshotID   string `path:"snapshot_id"`
 }
 
 func AddLaySummary(w http.ResponseWriter, r *http.Request) {

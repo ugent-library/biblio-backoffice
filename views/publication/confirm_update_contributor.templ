@@ -83,7 +83,6 @@ templ ConfirmUpdateContributor(c *ctx.Ctx, args ConfirmUpdateContributorArgs) {
 								<button
 									class="btn btn-outline-primary"
 									hx-put={ c.PathTo("publication_update_contributor", "id", args.Publication.ID, "role", args.Role, "position", fmt.Sprint(args.Position)).String() }
-									hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 									hx-include=".modal-body .person-attributes"
 									hx-vals='{"edit_next": true}'
 									hx-swap="none"
@@ -96,7 +95,6 @@ templ ConfirmUpdateContributor(c *ctx.Ctx, args ConfirmUpdateContributorArgs) {
 							<button
 								class="btn btn-primary"
 								hx-put={ c.PathTo("publication_update_contributor", "id", args.Publication.ID, "role", args.Role, "position", fmt.Sprint(args.Position)).String() }
-								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 								hx-include=".modal-body .person-attributes"
 								hx-swap="none"
 							>Save</button>
