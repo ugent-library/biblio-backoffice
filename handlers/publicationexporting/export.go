@@ -32,6 +32,30 @@ func ExportByCurationSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	searcher := c.PublicationSearchIndex.WithScope("status", "private", "public", "returned")
+
+	// when curator views as other user
+	if c.OriginalUser != nil {
+		personID := c.User.ID
+		if c.ProxiedPerson != nil {
+			personID = c.ProxiedPerson.ID
+		}
+		switch searchArgs.FilterFor("scope") {
+		case "created":
+			searcher = searcher.WithScope("creator_id", personID)
+		case "contributed":
+			searcher = searcher.WithScope("author_id", personID)
+		case "supervised":
+			searcher = searcher.WithScope("supervisor_id", personID)
+		case "all":
+			searcher = searcher.WithScope("creator_id|author_id|supervisor_id", personID)
+		default:
+			c.HandleError(w, r, httperror.BadRequest.Wrap(fmt.Errorf("unknown scope: %s", searchArgs.FilterFor("scope"))))
+			return
+		}
+	}
+	delete(searchArgs.Filters, "person")
+	delete(searchArgs.Filters, "scope")
+
 	searcherErr := searcher.Each(searchArgs, 10000, func(pub *models.Publication) {
 		exporter.Add(pub)
 	})

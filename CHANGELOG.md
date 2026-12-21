@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- #1798: always show export to librarians, also in researcher role and view as
+
 ### Fixed
 
 ## [v1.0.78] - 2026-07-02

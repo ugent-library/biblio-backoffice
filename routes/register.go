@@ -268,19 +268,24 @@ func Register(c Config) {
 					r.Get("/impersonation/suggestions", impersonating.AddImpersonationSuggest).Name("suggest_impersonations")
 					r.Post("/impersonation", impersonating.CreateImpersonation).Name("create_impersonation")
 
-					// export datasets
-					r.Get("/dataset.{format}", datasetexporting.ExportByCurationSearch).Name("export_datasets")
-
 					// change user role
 					r.Put("/role/{role}", authenticating.UpdateRole).Name("update_role")
-
-					// export publications
-					r.Get("/publication.{format}", publicationexporting.ExportByCurationSearch).Name("export_publications")
 
 					// publication batch operations
 					r.With(ctx.SetNav("batch")).
 						Get("/publication/batch", publicationbatch.Show).Name("publication_batch")
 					r.Post("/publication/batch", publicationbatch.Process).Name("publication_process_batch")
+				})
+
+				// curator only routes, also when viewing as another user
+				r.Group(func(r *ich.Mux) {
+					r.Use(ctx.RequireCuratorOrViewingAs)
+
+					// export datasets
+					r.Get("/dataset.{format}", datasetexporting.ExportByCurationSearch).Name("export_datasets")
+
+					// export publications
+					r.Get("/publication.{format}", publicationexporting.ExportByCurationSearch).Name("export_publications")
 				})
 
 				// delete impersonation

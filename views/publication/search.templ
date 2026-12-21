@@ -251,7 +251,7 @@ templ Search(c *ctx.Ctx, args *SearchArgs) {
 									<div class="btn-text">Add Publication</div>
 								</a>
 							</div>
-							if c.UserRole == "curator" {
+							if c.Curator() != nil {
 								<div class="bc-toolbar-item">
 									<div class="dropdown dropleft">
 										<button class="btn btn-outline-primary btn-icon-only" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
