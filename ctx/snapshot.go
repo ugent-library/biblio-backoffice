@@ -21,8 +21,9 @@ type snapshotFunc func() string
 // record had before that update. Only then is the new snapshot exactly what the
 // page had plus this change.
 //
-// Conflicts, validation errors and other responses that leave the record
-// untouched do not send it, so the page keeps the snapshot it was built from.
+// Conflicts, validation errors, other responses that leave the record
+// untouched and non-2xx responses do not send it, so the page keeps the
+// snapshot it was built from.
 // Neither do updates from a page that was already out of date: some handlers
 // save without checking If-Match, and the page must not take over a snapshot
 // that includes changes it has not seen.
@@ -83,12 +84,15 @@ type snapshotWriter struct {
 	done     bool
 }
 
-func (w *snapshotWriter) setHeader() {
+func (w *snapshotWriter) setHeader(code int) {
 	if w.done {
 		return
 	}
 	w.done = true
-	if !w.upToDate {
+	// an error response can follow a change that was rolled back, e.g. when
+	// the second save of a publication-dataset relation fails: the record then
+	// holds a snapshot id that was never stored
+	if !w.upToDate || code < 200 || code >= 300 {
 		return
 	}
 	if id := w.current(); id != "" && id != w.initial {
@@ -97,12 +101,12 @@ func (w *snapshotWriter) setHeader() {
 }
 
 func (w *snapshotWriter) WriteHeader(code int) {
-	w.setHeader()
+	w.setHeader(code)
 	w.ResponseWriter.WriteHeader(code)
 }
 
 func (w *snapshotWriter) Write(b []byte) (int, error) {
-	w.setHeader()
+	w.setHeader(http.StatusOK) // Write without WriteHeader means 200
 	return w.ResponseWriter.Write(b)
 }
 

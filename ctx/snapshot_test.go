@@ -85,6 +85,19 @@ func TestSnapshotHeaderNotSentWhenPageWasOutOfDate(t *testing.T) {
 	require.Empty(t, w.Header().Get(SnapshotHeader))
 }
 
+func TestSnapshotHeaderNotSentOnErrorResponse(t *testing.T) {
+	rec := &record{SnapshotID: "old"}
+
+	// e.g. the first save of a relation set a new id, then the transaction
+	// rolled back
+	w := serveTracked(rec, rec.SnapshotID, func(w http.ResponseWriter, r *http.Request) {
+		rec.SnapshotID = "never-stored"
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+
+	require.Empty(t, w.Header().Get(SnapshotHeader))
+}
+
 func TestSnapshotHeaderNotSentWithoutIfMatch(t *testing.T) {
 	rec := &record{SnapshotID: "old"}
 

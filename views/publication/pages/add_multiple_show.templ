@@ -17,6 +17,7 @@ type AddMultipleShowArgs struct {
 templ AddMultipleShow(c *ctx.Ctx, args AddMultipleShowArgs) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title:       "Add - Publications - Biblio",
+		Meta:        views.SnapshotMeta(c.PathTo("publication", "id", args.Publication.ID).String(), args.Publication.SnapshotID),
 		Breadcrumbs: addPublicationBreadcrumbs(c),
 	}) {
 		@publication.AddMultipleSidebar(c, args.Step)
