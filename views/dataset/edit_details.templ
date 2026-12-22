@@ -1,6 +1,7 @@
 package dataset
 
 import (
+	"fmt"
 	"github.com/leonelquinteros/gotext"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
@@ -239,6 +240,7 @@ templ EditDetailsDialog(c *ctx.Ctx, dataset *models.Dataset, conflict bool, erro
 								name="create"
 								class="btn btn-primary"
 								hx-put={ c.PathTo("dataset_update_details", "id", dataset.ID).String() }
+								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

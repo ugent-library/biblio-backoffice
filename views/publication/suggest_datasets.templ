@@ -27,6 +27,7 @@ templ suggestDatasetActions(c *ctx.Ctx, p *models.Publication, d *models.Dataset
 			<button
 				class="btn btn-primary"
 				hx-post={ c.PathTo("publication_create_dataset", "id", p.ID).String() }
+				hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 				hx-vals={ fmt.Sprintf(`{"dataset_id": "%s"}`, d.ID) }
 				hx-swap="none"
 			>Add dataset</button>

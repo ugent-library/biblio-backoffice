@@ -1,4 +1,4 @@
-import { extractHtmxJsonAttribute, getSnapshotId } from "support/util";
+import { extractHtmxJsonAttribute, extractSnapshotId } from "support/util";
 import { logCommand } from "./helpers";
 
 const NO_LOG = { log: false };
@@ -108,23 +108,28 @@ function addContributor(
     }
 
     postBody.then((postBody) => {
-      // Get the current snapshot ID for the POST
-      getSnapshotId(scope, biblioId).then((snapshotId) => {
-        // Add the role (if applicable - only for publication authors)
-        if (role) {
-          postBody.credit_role = [role];
-        }
+      // First GET the .../confirm-create route to extract the snapshot ID for the POST in the next step
+      cy.htmxRequest({
+        url: `/${scope}/${biblioId}/contributors/${contributorType}/confirm-create`,
+        qs: postBody,
+      })
+        .then(extractSnapshotId)
+        .then((snapshotId) => {
+          // Add the role (if applicable - only for publication authors)
+          if (role) {
+            postBody.credit_role = [role];
+          }
 
-        cy.htmxRequest({
-          method: "POST",
-          url: `/${scope}/${biblioId}/contributors/${contributorType}`,
-          headers: {
-            "If-Match": snapshotId,
-          },
-          form: true,
-          body: postBody,
+          cy.htmxRequest({
+            method: "POST",
+            url: `/${scope}/${biblioId}/contributors/${contributorType}`,
+            headers: {
+              "If-Match": snapshotId,
+            },
+            form: true,
+            body: postBody,
+          });
         });
-      });
     });
   });
 }

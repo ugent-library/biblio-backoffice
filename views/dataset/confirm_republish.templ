@@ -1,6 +1,7 @@
 package dataset
 
 import (
+	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/models"
 )
@@ -23,6 +24,7 @@ templ ConfirmRepublish(c *ctx.Ctx, dataset *models.Dataset, redirectURL string) 
 						<button
 							class="btn btn-success"
 							hx-post={ c.PathTo("dataset_republish", "id", dataset.ID, "redirect-url", redirectURL).String() }
+							hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, dataset.SnapshotID) }
 						>
 							Republish
 						</button>

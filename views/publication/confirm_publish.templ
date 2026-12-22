@@ -1,6 +1,7 @@
 package publication
 
 import (
+	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/models"
 )
@@ -23,6 +24,7 @@ templ ConfirmPublish(c *ctx.Ctx, publication *models.Publication, redirectURL st
 						<button
 							class="btn btn-success"
 							hx-post={ c.PathTo("publication_publish", "id", publication.ID, "redirect-url", redirectURL).String() }
+							hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, publication.SnapshotID) }
 							hx-swap="none"
 						>Publish</button>
 					</div>

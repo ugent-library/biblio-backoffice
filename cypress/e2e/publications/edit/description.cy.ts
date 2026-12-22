@@ -53,16 +53,16 @@ describe("Editing publication description", () => {
       cy.setUpPublication();
       cy.visitPublication();
 
-      // Capture the snapshot ID before performing an update
-      cy.get('meta[name="snapshot-id"]')
-        .invoke("attr", "content")
-        .as("initialSnapshot");
-
+      // First perform an update but also capture the snapshot ID
       cy.updateFields(
         "Abstract",
         () => {
           cy.setFieldByLabel("Abstract", "This is an abstract");
           cy.setFieldByLabel("Language", "Danish");
+
+          cy.contains(".modal-footer .btn", "Add abstract")
+            .attr("hx-headers")
+            .as("initialSnapshot");
         },
         "Add abstract",
       );
@@ -90,10 +90,7 @@ describe("Editing publication description", () => {
           // "Fix" the proceed button with the old (outdated) snapshot ID
           cy.contains(".modal-footer .btn", "Proceed").then((button) => {
             cy.get<string>("@initialSnapshot").then((initialSnapshot) => {
-              button.attr(
-                "hx-headers",
-                JSON.stringify({ "If-Match": initialSnapshot }),
-              );
+              button.attr("hx-headers", initialSnapshot);
             });
           });
         })

@@ -14,10 +14,10 @@ export default function () {
           const file = files[0];
           const form = input.closest("form");
           const target = document.querySelector(form.dataset.target);
-          const headers = {
-            ...JSON.parse(form.dataset.headers),
-            ...snapshotHeaders(form.action),
-          };
+          const headers = JSON.parse(form.dataset.headers);
+          if (form.hasAttribute("data-if-match")) {
+            Object.assign(headers, snapshotHeaders(form.action));
+          }
           const maxSize = parseInt(input.dataset.maxSize);
           const maxSizeError = input.dataset.maxSizeError;
 
@@ -62,7 +62,7 @@ export default function () {
             if (req.readyState !== XMLHttpRequest.DONE) return;
 
             hideFormUpload(form);
-            updateSnapshot(form.action, req);
+            updateSnapshot(form.action, headers["If-Match"], req);
 
             // file created
             if (req.status == 200 || req.status == 201) {

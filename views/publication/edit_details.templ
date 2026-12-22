@@ -42,6 +42,7 @@ templ EditDetailsDialog(c *ctx.Ctx, p *models.Publication, conflict bool, errors
 									autofocus
 									{ aria.Attributes(c.Loc.Get("builder.type.help"), form.FieldHelpID("type"))... }
 									hx-get={ c.PathTo("publication_confirm_update_type", "id", p.ID).String() }
+									hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 									hx-target="#modals"
 								>
 									for _, o := range localize.VocabularySelectOptions(c.Loc, "publication_types") {
@@ -566,6 +567,7 @@ templ EditDetailsDialog(c *ctx.Ctx, p *models.Publication, conflict bool, errors
 								name="create"
 								class="btn btn-primary"
 								hx-put={ c.PathTo("publication_update_details", "id", p.ID).String() }
+								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

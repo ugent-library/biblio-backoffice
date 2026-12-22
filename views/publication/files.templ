@@ -43,6 +43,7 @@ templ FilesBody(c *ctx.Ctx, p *models.Publication) {
 				method="POST"
 				action={ templ.URL(c.PathTo("publication_upload_file", "id", p.ID).String()) }
 				data-headers={ fmt.Sprintf(`{"X-CSRF-Token": "%s"}`, c.CSRFToken) }
+				data-if-match
 				data-target="#modals"
 			>
 				<div class="c-file-upload file-upload-start">
@@ -159,6 +160,7 @@ templ FilesBody(c *ctx.Ctx, p *models.Publication) {
 																class="btn btn-icon-only"
 																type="button"
 																hx-get={ c.PathTo("publication_edit_file", "id", p.ID, "file_id", f.ID).String() }
+																hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, p.SnapshotID) }
 																hx-swap="innerHTML"
 																hx-target="#modals"
 															>
@@ -168,6 +170,7 @@ templ FilesBody(c *ctx.Ctx, p *models.Publication) {
 																class="btn btn-icon-only"
 																type="button"
 																hx-get={ c.PathTo("publication_confirm_delete_file", "id", p.ID, "file_id", f.ID).String() }
+																data-if-match
 																hx-target="#modals"
 																hx-trigger="click"
 															>

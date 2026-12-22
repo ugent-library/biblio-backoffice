@@ -6,9 +6,10 @@ import (
 )
 
 // SnapshotHeader carries the current snapshot id of the publication or dataset
-// a page is editing. The page keeps that id in a single place and sends it back
-// as If-Match on every request (see assets/js/ui/snapshot.js), so sections that
-// were not re-rendered after an edit do not hold on to an outdated snapshot id.
+// a page is editing. The page keeps that id in a single place and sends it as
+// If-Match for the elements that live on the page itself, marked with
+// data-if-match (see assets/js/ui/snapshot.js), so sections that were not
+// re-rendered after an edit do not hold on to an outdated snapshot id.
 const SnapshotHeader = "X-Snapshot-ID"
 
 const snapshotKey = contextKey("snapshot")

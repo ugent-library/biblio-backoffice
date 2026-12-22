@@ -1,6 +1,7 @@
 package publication
 
 import (
+	"fmt"
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
 	"github.com/ugent-library/biblio-backoffice/models"
@@ -60,6 +61,7 @@ templ EditReviewerTagsDialog(c *ctx.Ctx, args EditReviewerTagsDialogArgs) {
 								name="create"
 								class="btn btn-primary"
 								hx-put={ c.PathTo("publication_update_reviewer_tags", "id", args.Publication.ID).String() }
+								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 								hx-include=".modal-body"
 								hx-swap="none"
 							>

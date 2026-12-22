@@ -24,6 +24,7 @@ templ ConfirmUpdateType(c *ctx.Ctx, publication *models.Publication, publication
 						<button
 							class="btn btn-danger"
 							hx-put={ c.PathTo("publication_update_type", "id", publication.ID).String() }
+							hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, publication.SnapshotID) }
 							hx-vals={ fmt.Sprintf(`{"type": "%s"}`, publicationType) }
 							hx-swap="none"
 						>Proceed</button>

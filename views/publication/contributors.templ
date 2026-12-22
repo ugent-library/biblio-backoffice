@@ -128,6 +128,7 @@ templ ContributorsBody(c *ctx.Ctx, p *models.Publication, role string) {
 						hx-post={ c.PathTo("publication_order_contributors", "id", p.ID, "role", role).String() }
 						hx-trigger="end"
 						hx-swap="none"
+						data-if-match
 						hx-include={ fmt.Sprintf("#contributors-%s-table [name='position']", role) }
 						hx-disinherit="*"
 					}
@@ -243,6 +244,7 @@ templ ContributorColumns(c *ctx.Ctx, p *models.Publication, role string, positio
 					class="btn btn-default"
 					hx-delete={ c.PathTo("publication_delete_contributor", "id", p.ID, "role", role, "position", fmt.Sprint(position)).String() }
 					hx-target="#modals"
+					data-if-match
 				>
 					<i class="if if-delete"></i>
 				</button>
@@ -281,6 +283,7 @@ templ DepartmentsBody(c *ctx.Ctx, p *models.Publication) {
 											class="btn btn-default"
 											hx-delete={ c.PathTo("publication_delete_department", "id", p.ID, "department_id", rel.OrganizationID).String() }
 											hx-target="#modals"
+											data-if-match
 										>
 											<i class="if if-delete"></i>
 										</button>

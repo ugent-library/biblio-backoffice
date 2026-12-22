@@ -78,6 +78,7 @@ templ AbstractsBody(c *ctx.Ctx, dataset *models.Dataset) {
 													type="button"
 													hx-delete={ c.PathTo("dataset_delete_abstract", "id", dataset.ID, "abstract_id", a.ID).String() }
 													hx-target="#modals"
+													data-if-match
 												>
 													<i class="if if-delete"></i>
 													<span>Delete</span>

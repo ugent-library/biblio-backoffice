@@ -9,8 +9,8 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 // SnapshotMeta holds the snapshot id of the record a page edits.
-// assets/js/ui/snapshot.js sends it as If-Match with every htmx request
-// to recordURL and keeps it up to date with the X-Snapshot-ID response header.
+// assets/js/ui/snapshot.js sends it as If-Match for elements marked with
+// data-if-match and keeps it up to date with the X-Snapshot-ID response header.
 func SnapshotMeta(recordURL string, snapshotID string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

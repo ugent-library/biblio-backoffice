@@ -109,7 +109,6 @@ describe("Publishing publications", () => {
 
       // Add external author
       cy.addAuthor("John", "Doe", { external: true });
-      cy.reload(); // Get latest snapshot ID
 
       cy.contains(".btn-success", "Republish to Biblio").click();
       cy.ensureModal("Are you sure?")

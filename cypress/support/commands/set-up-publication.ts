@@ -1,4 +1,4 @@
-import { getSnapshotId, waitForIndex } from "support/util";
+import { extractSnapshotId, waitForIndex } from "support/util";
 import { logCommand, updateConsoleProps } from "./helpers";
 
 const publicationTypes = {
@@ -61,32 +61,37 @@ export default function setUpPublication(
     .then((biblioId) => {
       updateConsoleProps(log, (cp) => (cp["Biblio ID"] = biblioId));
 
-      getSnapshotId("publication", biblioId).then((snapshotId) => {
-        // Then update details
+      // Load the edit form to retrieve the snapshot ID
+      cy.htmxRequest({
+        url: `/publication/${biblioId}/details/edit`,
+      })
+        .then(extractSnapshotId)
+        .then((snapshotId) => {
+          // Then update details
 
-        const body: Record<string, unknown> = {
-          title,
-          classification: "U",
-        };
+          const body: Record<string, unknown> = {
+            title,
+            classification: "U",
+          };
 
-        if (prepareForPublishing || publish) {
-          body["year"] = new Date().getFullYear().toString();
-        }
+          if (prepareForPublishing || publish) {
+            body["year"] = new Date().getFullYear().toString();
+          }
 
-        Object.assign(body, otherFields);
+          Object.assign(body, otherFields);
 
-        if (Object.values(body).filter((v) => v !== null).length > 0) {
-          cy.htmxRequest({
-            method: "PUT",
-            url: `/publication/${biblioId}/details`,
-            headers: {
-              "If-Match": snapshotId,
-            },
-            form: true,
-            body,
-          });
-        }
-      });
+          if (Object.values(body).filter((v) => v !== null).length > 0) {
+            cy.htmxRequest({
+              method: "PUT",
+              url: `/publication/${biblioId}/details`,
+              headers: {
+                "If-Match": snapshotId,
+              },
+              form: true,
+              body,
+            });
+          }
+        });
 
       if (prepareForPublishing || publish) {
         cy.addAuthor("John", "Doe", { biblioIDAlias: `@${biblioIDAlias}` });
@@ -103,15 +108,24 @@ export default function setUpPublication(
 }
 
 function publishPublication(biblioId: string) {
-  getSnapshotId("publication", biblioId).then((snapshotId) => {
-    cy.htmxRequest({
-      method: "POST",
-      url: `/publication/${biblioId}/add/publish`,
-      headers: {
-        "If-Match": snapshotId,
-      },
+  cy.htmxRequest({
+    url: `/publication/${biblioId}/add/confirm`,
+  })
+    .then((r) =>
+      extractSnapshotId(
+        r,
+        `button[hx-post="/publication/${biblioId}/add/publish"]:contains("Publish to Biblio")`,
+      ),
+    )
+    .then((snapshotId) => {
+      cy.htmxRequest({
+        method: "POST",
+        url: `/publication/${biblioId}/add/publish`,
+        headers: {
+          "If-Match": snapshotId,
+        },
+      });
     });
-  });
 }
 
 function extractBiblioId(response: Cypress.Response<string>) {

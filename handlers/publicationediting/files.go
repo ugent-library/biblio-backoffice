@@ -277,11 +277,12 @@ func ConfirmDeleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// no SnapshotID: the delete request gets the page's snapshot id as If-Match
+	// like any dialog, the delete button carries the snapshot it was rendered from
 	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:   c,
-		Question:  fmt.Sprintf("Are you sure you want to remove <b>%s</b> from the publication?", file.Name),
-		DeleteUrl: c.PathTo("publication_delete_file", "id", p.ID, "file_id", file.ID),
+		Context:    c,
+		Question:   fmt.Sprintf("Are you sure you want to remove <b>%s</b> from the publication?", file.Name),
+		DeleteUrl:  c.PathTo("publication_delete_file", "id", p.ID, "file_id", file.ID),
+		SnapshotID: p.SnapshotID,
 	}).Render(r.Context(), w)
 }
 

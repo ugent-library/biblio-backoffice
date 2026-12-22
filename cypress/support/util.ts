@@ -144,21 +144,17 @@ export function extractHtmxJsonAttribute<T extends object>(
   return JSON.parse(decodeEntities(hxAttribute)) as T;
 }
 
-// The record pages send their current snapshot ID in the X-Snapshot-ID header
-export function getSnapshotId(
-  scope: Biblio.Scope,
-  biblioId: string,
-): Cypress.Chainable<string> {
-  return cy
-    .request({ url: `/${scope}/${biblioId}`, log: false })
-    .then((response) => {
-      const snapshotId = response.headers["x-snapshot-id"];
-      if (!snapshotId) {
-        throw new Error(`No snapshot ID found for ${scope} ${biblioId}`);
-      }
+export function extractSnapshotId(
+  response: Cypress.Response<string>,
+  selector = ".btn:Contains('Save'):not(:contains('Save and add next'))",
+): string {
+  const hxHeaders = extractHtmxJsonAttribute<{ "If-Match": string }>(
+    response,
+    selector,
+    "hx-headers",
+  );
 
-      return snapshotId as string;
-    });
+  return hxHeaders["If-Match"];
 }
 
 function decodeEntities(encodedString: string) {

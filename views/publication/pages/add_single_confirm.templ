@@ -44,6 +44,7 @@ templ AddSingleConfirm(c *ctx.Ctx, args AddSingleConfirmArgs) {
 							<button
 								class="btn btn-success"
 								hx-post={ c.PathTo("publication_add_single_publish", "id", args.Publication.ID).String() }
+								hx-headers={ fmt.Sprintf(`{"If-Match": "%s"}`, args.Publication.SnapshotID) }
 								hx-target="#modals"
 							>
 								<div class="btn-text">Publish to Biblio</div>

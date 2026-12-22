@@ -22,10 +22,10 @@ export default function triggerHtmx(
 
   const hxHeaders = JSON.parse(subject.attr(`hx-headers`) ?? "null") ?? {};
 
-  // Like assets/js/ui/snapshot.js: send the page's snapshot ID, unless the element
-  // has its own. The page itself is not updated, so this acts like a change made
-  // in another session.
-  if (!hxHeaders["If-Match"]) {
+  // Like assets/js/ui/snapshot.js: elements marked with data-if-match get the
+  // page's snapshot ID. The page itself is not updated, so this acts like a
+  // change made in another session.
+  if (subject.is("[data-if-match]")) {
     const snapshotId = subject[0].ownerDocument
       .querySelector('meta[name="snapshot-id"]')
       ?.getAttribute("content");
