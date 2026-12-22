@@ -80,8 +80,9 @@ templ PublicationsBody(c *ctx.Ctx, dataset *models.Dataset, relatedPublications 
 											<button
 												class="btn btn-tertiary"
 												type="button"
-												hx-get={ c.PathTo("dataset_confirm_delete_publication", "id", dataset.ID, "snapshot_id", dataset.SnapshotID, "publication_id", pub.ID).String() }
+												hx-delete={ c.PathTo("dataset_delete_publication", "id", dataset.ID, "publication_id", pub.ID).String() }
 												hx-target="#modals"
+												data-if-match
 											>
 												<i class="if if-delete"></i>
 												<span class="btn-text">Remove link</span>
@@ -125,8 +126,9 @@ templ publicationSummaryActions(c *ctx.Ctx, dataset *models.Dataset, pub *models
 					<button
 						class="btn btn-tertiary"
 						type="button"
-						hx-get={ c.PathTo("dataset_confirm_delete_publication", "id", dataset.ID, "snapshot_id", dataset.SnapshotID, "publication_id", pub.ID).String() }
+						hx-delete={ c.PathTo("dataset_delete_publication", "id", dataset.ID, "publication_id", pub.ID).String() }
 						hx-target="#modals"
+						data-if-match
 					>
 						<i class="if if-delete"></i>
 						<span class="btn-text">Remove link</span>

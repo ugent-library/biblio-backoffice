@@ -36,10 +36,9 @@ type BindFile struct {
 }
 
 type BindDeleteFile struct {
-	FileID     string `path:"file_id"`
-	SnapshotID string `path:"snapshot_id"`
-	Name       string `form:"name"`
-	Conflict   bool
+	FileID   string `path:"file_id"`
+	Name     string `form:"name"`
+	Conflict bool
 }
 
 func RefreshFiles(w http.ResponseWriter, r *http.Request) {
@@ -266,13 +265,19 @@ func ConfirmDeleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	file := p.GetFile(b.FileID)
-
-	if b.SnapshotID != p.SnapshotID {
+	if r.Header.Get("If-Match") != p.SnapshotID {
 		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 
+	// the page is up to date, so an unknown file id was not taken from it
+	file := p.GetFile(b.FileID)
+	if file == nil {
+		c.HandleError(w, r, httperror.NotFound)
+		return
+	}
+
+	// like any dialog, the delete button carries the snapshot it was rendered from
 	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
 		Context:    c,
 		Question:   fmt.Sprintf("Are you sure you want to remove <b>%s</b> from the publication?", file.Name),

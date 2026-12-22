@@ -30,10 +30,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering publication authors after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-author-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the authors
             const form = new URLSearchParams();
@@ -44,7 +43,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/publication/${biblioId}/contributors/author/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -91,14 +90,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering publication authors after removing one in another session", () => {
-      // Delete the second author by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Author 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second author by AJAX call, without refreshing the page
+      cy.contains("tr", "Author 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 authors
       verifyContributors("#contributors-author-table", [
@@ -193,10 +188,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering publication editors after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-editor-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the editors
             const form = new URLSearchParams();
@@ -207,7 +201,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/publication/${biblioId}/contributors/editor/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -254,14 +248,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering publication editors after removing one in another session", () => {
-      // Delete the second editor by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Editor 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second editor by AJAX call, without refreshing the page
+      cy.contains("tr", "Editor 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 editors
       verifyContributors("#contributors-editor-table", [
@@ -356,10 +346,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering publication supervisors after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-supervisor-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the supervisors
             const form = new URLSearchParams();
@@ -370,7 +359,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/publication/${biblioId}/contributors/supervisor/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -419,14 +408,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering publication supervisors after removing one in another session", () => {
-      // Delete the second supervisor by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Supervisor 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second supervisor by AJAX call, without refreshing the page
+      cy.contains("tr", "Supervisor 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 supervisors
       verifyContributors("#contributors-supervisor-table", [
@@ -526,10 +511,9 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
 
     it("should show a conflict error when reordering dataset creators after reordering them in another session", () => {
       // Perform the reorder via AJAX
-      cy.get("#contributors-author-table tbody")
-        .invoke("attr", "hx-headers")
-        .then(JSON.parse)
-        .then((htmxValues) => {
+      cy.get('meta[name="snapshot-id"]')
+        .invoke("attr", "content")
+        .then((snapshotId) => {
           cy.get<string>("@biblioId").then((biblioId) => {
             // Reverse the creators
             const form = new URLSearchParams();
@@ -540,7 +524,7 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
             cy.htmxRequest({
               method: "POST",
               url: `/dataset/${biblioId}/contributors/author/order`,
-              headers: htmxValues,
+              headers: { "If-Match": snapshotId },
               form: true,
               body: form.toString(),
               log: true,
@@ -587,14 +571,10 @@ describe("Issue #1568: Missing conflict handling when editing / adding / removin
     });
 
     it("should show a conflict error when reordering dataset creators after removing one in another session", () => {
-      // Delete the second creator by AJAX call and cancel the confirm delete dialog
-      cy.contains("tr", "Creator 2").find(".btn .if-delete").click();
-      cy.ensureModal("Confirm deletion")
-        .within(() => {
-          cy.contains(".btn", "Delete").triggerHtmx("hx-delete");
-        })
-        .closeModal("Cancel");
-      cy.ensureNoModal();
+      // Delete the second creator by AJAX call, without refreshing the page
+      cy.contains("tr", "Creator 2")
+        .find(".btn:has(.if-delete)")
+        .triggerHtmx("hx-delete");
 
       // Page is not refreshed so we still think there are 3 creators
       verifyContributors("#contributors-author-table", [

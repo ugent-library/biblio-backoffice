@@ -111,7 +111,6 @@ describe("Publishing datasets", () => {
 
       // Delete internal author
       cy.get("#authors button:has(.if-delete)").click();
-      cy.ensureModal("Confirm deletion").closeModal("Delete");
 
       // Add external author
       cy.addCreator("John", "Doe", { external: true });

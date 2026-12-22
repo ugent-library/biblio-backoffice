@@ -118,8 +118,9 @@ templ ProjectsBody(c *ctx.Ctx, p *models.Publication) {
 											<button
 												class="dropdown-item"
 												type="button"
-												hx-get={ c.PathTo("publication_confirm_delete_project", "id", p.ID, "snapshot_id", p.SnapshotID, "project_id", url.PathEscape(rel.Project.ID)).String() }
+												hx-delete={ c.PathTo("publication_delete_project", "id", p.ID, "project_id", url.PathEscape(rel.Project.ID)).String() }
 												hx-target="#modals"
+												data-if-match
 											>
 												<i class="if if-delete"></i>
 												<span>Remove from publication</span>

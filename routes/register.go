@@ -310,10 +310,13 @@ func Register(c Config) {
 
 					r.Route("/publication/{id}", func(r *ich.Mux) {
 						r.Use(ctx.SetPublication(c.Services.Repo))
+						r.Use(ctx.TrackPublicationSnapshot)
 						r.Use(ctx.RequireViewPublication(c.Services.Repo))
 
 						// view only functions
 						r.Group(func(r *ich.Mux) {
+							r.Use(ctx.SendSnapshot)
+
 							r.Get("/", publicationviewing.Show).Name("publication")
 							r.With(ctx.SetSubNav("description")).Get("/description", publicationviewing.ShowDescription).Name("publication_description")
 							r.With(ctx.SetSubNav("contributors")).Get("/contributors", publicationviewing.ShowContributors).Name("publication_contributors")
@@ -352,7 +355,6 @@ func Register(c Config) {
 							r.Get("/projects/suggestions", publicationediting.SuggestProjects).Name("publication_suggest_projects")
 							r.Post("/projects", publicationediting.CreateProject).Name("publication_create_project")
 							// project_id is last part of url because some id's contain slashes
-							r.Get("/{snapshot_id}/projects/confirm-delete/{project_id:.+}", publicationediting.ConfirmDeleteProject).Name("publication_confirm_delete_project")
 							r.Delete("/projects/{project_id:.+}", publicationediting.DeleteProject).Name("publication_delete_project")
 
 							// conference
@@ -364,7 +366,6 @@ func Register(c Config) {
 							r.Post("/abstracts", publicationediting.CreateAbstract).Name("publication_create_abstract")
 							r.Get("/abstracts/{abstract_id}/edit", publicationediting.EditAbstract).Name("publication_edit_abstract")
 							r.Put("/abstracts/{abstract_id}", publicationediting.UpdateAbstract).Name("publication_update_abstract")
-							r.Get("/{snapshot_id}/abstracts/{abstract_id}/confirm-delete", publicationediting.ConfirmDeleteAbstract).Name("publication_confirm_delete_abstract")
 							r.Delete("/abstracts/{abstract_id}", publicationediting.DeleteAbstract).Name("publication_delete_abstract")
 
 							// links
@@ -372,7 +373,6 @@ func Register(c Config) {
 							r.Post("/links", publicationediting.CreateLink).Name("publication_create_link")
 							r.Get("/links/{link_id}/edit", publicationediting.EditLink).Name("publication_edit_link")
 							r.Put("/links/{link_id}", publicationediting.UpdateLink).Name("publication_update_link")
-							r.Get("/{snapshot_id}/links/{link_id}/confirm-delete", publicationediting.ConfirmDeleteLink).Name("publication_confirm_delete_link")
 							r.Delete("/links/{link_id}", publicationediting.DeleteLink).Name("publication_delete_link")
 
 							// lay summaries
@@ -380,7 +380,6 @@ func Register(c Config) {
 							r.Post("/lay_summaries", publicationediting.CreateLaySummary).Name("publication_create_lay_summary")
 							r.Get("/lay_summaries/{lay_summary_id}/edit", publicationediting.EditLaySummary).Name("publication_edit_lay_summary")
 							r.Put("/lay_summaries/{lay_summary_id}", publicationediting.UpdateLaySummary).Name("publication_update_lay_summary")
-							r.Get("/{snapshot_id}/lay_summaries/{lay_summary_id}/confirm-delete", publicationediting.ConfirmDeleteLaySummary).Name("publication_confirm_delete_lay_summary")
 							r.Delete("/lay_summaries/{lay_summary_id}", publicationediting.DeleteLaySummary).Name("publication_delete_lay_summary")
 
 							// additional info
@@ -393,7 +392,7 @@ func Register(c Config) {
 							r.Get("/files/{file_id}/edit", publicationediting.EditFile).Name("publication_edit_file")
 							r.Get("/files/{file_id}/refresh-form", publicationediting.RefreshEditFileForm).Name("publication_edit_file_refresh_form")
 							r.Put("/files/{file_id}", publicationediting.UpdateFile).Name("publication_update_file")
-							r.Get("/{snapshot_id}/files/{file_id}/confirm-delete", publicationediting.ConfirmDeleteFile).Name("publication_confirm_delete_file")
+							r.Get("/files/{file_id}/confirm-delete", publicationediting.ConfirmDeleteFile).Name("publication_confirm_delete_file")
 							r.Delete("/files/{file_id}", publicationediting.DeleteFile).Name("publication_delete_file")
 
 							// contributors
@@ -406,21 +405,18 @@ func Register(c Config) {
 							r.Get("/contributors/{role}/{position}/suggestions", publicationediting.EditContributorSuggest).Name("publication_edit_contributor_suggest")
 							r.Get("/contributors/{role}/{position}/confirm-update", publicationediting.ConfirmUpdateContributor).Name("publication_confirm_update_contributor")
 							r.Put("/contributors/{role}/{position}", publicationediting.UpdateContributor).Name("publication_update_contributor")
-							r.Get("/contributors/{role}/{position}/confirm-delete", publicationediting.ConfirmDeleteContributor).Name("publication_confirm_delete_contributor")
 							r.Delete("/contributors/{role}/{position}", publicationediting.DeleteContributor).Name("publication_delete_contributor")
 
 							// departments
 							r.Get("/departments/add", publicationediting.AddDepartment).Name("publication_add_department")
 							r.Post("/departments", publicationediting.CreateDepartment).Name("publication_create_department")
 							r.Get("/departments/suggestions", publicationediting.SuggestDepartments).Name("publication_suggest_departments")
-							r.Get("/{snapshot_id}/departments/{department_id}/confirm-delete", publicationediting.ConfirmDeleteDepartment).Name("publication_confirm_delete_department")
 							r.Delete("/departments/{department_id}", publicationediting.DeleteDepartment).Name("publication_delete_department")
 
 							// datasets
 							r.Get("/datasets/add", publicationediting.AddDataset).Name("publication_add_dataset")
 							r.Get("/datasets/suggestions", publicationediting.SuggestDatasets).Name("publication_suggest_datasets")
 							r.Post("/datasets", publicationediting.CreateDataset).Name("publication_create_dataset")
-							r.Get("/{snapshot_id}/datasets/{dataset_id}/confirm-delete", publicationediting.ConfirmDeleteDataset).Name("publication_confirm_delete_dataset")
 							r.Delete("/datasets/{dataset_id}", publicationediting.DeleteDataset).Name("publication_delete_dataset")
 
 							// activity
@@ -473,14 +469,19 @@ func Register(c Config) {
 
 					r.Route("/dataset/{id}", func(r *ich.Mux) {
 						r.Use(ctx.SetDataset(c.Services.Repo))
+						r.Use(ctx.TrackDatasetSnapshot)
 						r.Use(ctx.RequireViewDataset(c.Services.Repo))
 
 						// view only functions
-						r.Get("/", datasetviewing.Show).Name("dataset")
-						r.With(ctx.SetSubNav("description")).Get("/description", datasetviewing.ShowDescription).Name("dataset_description")
-						r.With(ctx.SetSubNav("contributors")).Get("/contributors", datasetviewing.ShowContributors).Name("dataset_contributors")
-						r.With(ctx.SetSubNav("publications")).Get("/publications", datasetviewing.ShowPublications).Name("dataset_publications")
-						r.With(ctx.SetSubNav("activity")).Get("/activity", datasetviewing.ShowActivity).Name("dataset_activity")
+						r.Group(func(r *ich.Mux) {
+							r.Use(ctx.SendSnapshot)
+
+							r.Get("/", datasetviewing.Show).Name("dataset")
+							r.With(ctx.SetSubNav("description")).Get("/description", datasetviewing.ShowDescription).Name("dataset_description")
+							r.With(ctx.SetSubNav("contributors")).Get("/contributors", datasetviewing.ShowContributors).Name("dataset_contributors")
+							r.With(ctx.SetSubNav("publications")).Get("/publications", datasetviewing.ShowPublications).Name("dataset_publications")
+							r.With(ctx.SetSubNav("activity")).Get("/activity", datasetviewing.ShowActivity).Name("dataset_activity")
+						})
 
 						// edit only
 						r.Group(func(r *ich.Mux) {
@@ -503,7 +504,6 @@ func Register(c Config) {
 							r.Get("/projects/add", datasetediting.AddProject).Name("dataset_add_project")
 							r.Get("/projects/suggestions", datasetediting.SuggestProjects).Name("dataset_suggest_projects")
 							r.Post("/projects", datasetediting.CreateProject).Name("dataset_create_project")
-							r.Get("/{snapshot_id}/projects/confirm-delete/{project_id:.+}", datasetediting.ConfirmDeleteProject).Name("dataset_confirm_delete_project")
 							r.Delete("/projects/{project_id:.+}", datasetediting.DeleteProject).Name("dataset_delete_project")
 
 							// abstracts
@@ -511,24 +511,18 @@ func Register(c Config) {
 							r.Post("/abstracts", datasetediting.CreateAbstract).Name("dataset_create_abstract")
 							r.Get("/abstracts/{abstract_id}/edit", datasetediting.EditAbstract).Name("dataset_edit_abstract")
 							r.Put("/abstracts/{abstract_id}", datasetediting.UpdateAbstract).Name("dataset_update_abstract")
-							r.Get("/{snapshot_id}/abstracts/{abstract_id}/confirm-delete", datasetediting.ConfirmDeleteAbstract).Name("dataset_confirm_delete_abstract")
 							r.Delete("/abstracts/{abstract_id}", datasetediting.DeleteAbstract).Name("dataset_delete_abstract")
-
-							// links
-							r.Get("/{snapshot_id}/links/{link_id}/confirm-delete", datasetediting.ConfirmDeleteLink).Name("dataset_confirm_delete_link")
 
 							// departments
 							r.Get("/departments/add", datasetediting.AddDepartment).Name("dataset_add_department")
 							r.Get("/departments/suggestions", datasetediting.SuggestDepartments).Name("dataset_suggest_departments")
 							r.Post("/departments", datasetediting.CreateDepartment).Name("dataset_create_department")
-							r.Get("/{snapshot_id}/departments/{department_id}/confirm-delete", datasetediting.ConfirmDeleteDepartment).Name("dataset_confirm_delete_department")
 							r.Delete("/departments/{department_id}", datasetediting.DeleteDepartment).Name("dataset_delete_department")
 
 							// publications
 							r.Get("/publications/add", datasetediting.AddPublication).Name("dataset_add_publication")
 							r.Get("/publications/suggestions", datasetediting.SuggestPublications).Name("dataset_suggest_publications")
 							r.Post("/publications", datasetediting.CreatePublication).Name("dataset_create_publication")
-							r.Get("/{snapshot_id}/publications/{publication_id}/confirm-delete", datasetediting.ConfirmDeletePublication).Name("dataset_confirm_delete_publication")
 							r.Delete("/publications/{publication_id}", datasetediting.DeletePublication).Name("dataset_delete_publication")
 
 							// activity
@@ -569,7 +563,6 @@ func Register(c Config) {
 							r.Get("/contributors/{role}/{position}/suggestions", datasetediting.EditContributorSuggest).Name("dataset_edit_contributor_suggest")
 							r.Get("/contributors/{role}/{position}/confirm-update", datasetediting.ConfirmUpdateContributor).Name("dataset_confirm_update_contributor")
 							r.Put("/contributors/{role}/{position}", datasetediting.UpdateContributor).Name("dataset_update_contributor")
-							r.Get("/contributors/{role}/{position}/confirm-delete", datasetediting.ConfirmDeleteContributor).Name("dataset_confirm_delete_contributor")
 							r.Delete("/contributors/{role}/{position}", datasetediting.DeleteContributor).Name("dataset_delete_contributor")
 						})
 

@@ -2,6 +2,8 @@ import htmx from "htmx.org/dist/htmx.esm.js";
 
 import { initCallback } from "bootstrap.native";
 import csrf from "./ui/csrf.js";
+import snapshot from "./ui/snapshot.js";
+import fadeOnDelete from "./ui/fade_on_delete.js";
 import checkbox from "./ui/checkbox.js";
 import clipboard from "./ui/clipboard.js";
 import popover from "./ui/popover.js";
@@ -32,6 +34,8 @@ require("htmx-ext-remove-me");
 // initialize everything
 document.addEventListener("DOMContentLoaded", function () {
   csrf();
+  snapshot();
+  fadeOnDelete();
   checkbox();
   popover();
   header();

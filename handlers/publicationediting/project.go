@@ -20,8 +20,7 @@ type BindProject struct {
 	ProjectID string `form:"project_id"`
 }
 type BindDeleteProject struct {
-	ProjectID  string `path:"project_id"`
-	SnapshotID string `path:"snapshot_id"`
+	ProjectID string `path:"project_id"`
 }
 
 func AddProject(w http.ResponseWriter, r *http.Request) {
@@ -89,31 +88,6 @@ func CreateProject(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(publicationviews.ProjectsBodySelector, publicationviews.ProjectsBody(c, p)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteProject(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	p := ctx.GetPublication(r)
-
-	b := BindDeleteProject{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != p.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	projectID, _ := url.PathUnescape(b.ProjectID)
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this project from the publication?",
-		DeleteUrl:  c.PathTo("publication_delete_project", "id", p.ID, "project_id", url.PathEscape(projectID)),
-		SnapshotID: p.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteProject(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	p := ctx.GetPublication(r)
@@ -134,7 +108,7 @@ func DeleteProject(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

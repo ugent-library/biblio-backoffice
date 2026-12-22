@@ -19,7 +19,6 @@ type BindPublication struct {
 }
 type BindDeletePublication struct {
 	PublicationID string `path:"publication_id"`
-	SnapshotID    string `path:"snapshot_id"`
 }
 
 func AddPublication(w http.ResponseWriter, r *http.Request) {
@@ -80,13 +79,6 @@ func CreatePublication(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Refresh the ctx.Dataset: it still carries the old snapshotID
-	dataset, err = c.Repo.GetDataset(dataset.ID)
-	if err != nil {
-		c.HandleError(w, r, err)
-		return
-	}
-
 	relatedPublications, err := c.Repo.GetVisibleDatasetPublications(c.User, dataset)
 	if err != nil {
 		c.HandleError(w, r, err)
@@ -94,29 +86,6 @@ func CreatePublication(w http.ResponseWriter, r *http.Request) {
 	}
 
 	views.CloseModalAndReplace(datasetviews.PublicationsBodySelector, datasetviews.PublicationsBody(c, dataset, relatedPublications)).Render(r.Context(), w)
-}
-
-func ConfirmDeletePublication(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	dataset := ctx.GetDataset(r)
-
-	b := BindDeletePublication{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != dataset.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this publication from the dataset?",
-		DeleteUrl:  c.PathTo("dataset_delete_publication", "id", dataset.ID, "publication_id", b.PublicationID),
-		SnapshotID: dataset.SnapshotID,
-	}).Render(r.Context(), w)
 }
 
 func DeletePublication(w http.ResponseWriter, r *http.Request) {
@@ -136,18 +105,16 @@ func DeletePublication(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !dataset.HasRelatedPublication(p.ID) {
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
+		return
+	}
+
 	// TODO handle validation errors
 	// TODO pass If-Match
 	// TODO handle conflict
 	err = c.Repo.RemovePublicationDataset(p, dataset, c.User)
 
-	if err != nil {
-		c.HandleError(w, r, err)
-		return
-	}
-
-	// Refresh the dataset since it still caries the old snapshotid
-	dataset, err = c.Repo.GetDataset(dataset.ID)
 	if err != nil {
 		c.HandleError(w, r, err)
 		return

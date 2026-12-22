@@ -22,8 +22,7 @@ type BindLink struct {
 }
 
 type BindDeleteLink struct {
-	LinkID     string `path:"link_id"`
-	SnapshotID string `path:"snapshot_id"`
+	LinkID string `path:"link_id"`
 }
 
 func AddLink(w http.ResponseWriter, r *http.Request) {
@@ -156,30 +155,6 @@ func UpdateLink(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(publicationviews.LinksBodySelector, publicationviews.LinksBody(c, p)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteLink(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	p := ctx.GetPublication(r)
-
-	var b BindDeleteLink
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	// TODO catch non-existing item in UI
-	if b.SnapshotID != p.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this link?",
-		DeleteUrl:  c.PathTo("publication_delete_link", "id", p.ID, "link_id", b.LinkID),
-		SnapshotID: p.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteLink(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	p := ctx.GetPublication(r)
@@ -196,7 +171,7 @@ func DeleteLink(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

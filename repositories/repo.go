@@ -205,9 +205,11 @@ func (s *Repo) SavePublication(p *models.Publication, u *models.Person) error {
 		p.HasBeenPublic = true
 	}
 
-	if err := s.publicationStore.Add(p.ID, p, s.opts); err != nil {
+	snapshotID, err := s.publicationStore.Add(p.ID, p, s.opts)
+	if err != nil {
 		return fmt.Errorf("repo.SavePublication %s: %w", p.ID, err)
 	}
+	p.SnapshotID = snapshotID
 
 	for _, fn := range s.config.PublicationLoaders {
 		if err := fn(p); err != nil {
@@ -722,9 +724,11 @@ func (s *Repo) SaveDataset(d *models.Dataset, u *models.Person) error {
 		d.HasBeenPublic = true
 	}
 
-	if err := s.datasetStore.Add(d.ID, d, s.opts); err != nil {
+	snapshotID, err := s.datasetStore.Add(d.ID, d, s.opts)
+	if err != nil {
 		return fmt.Errorf("repo.SaveDataset %s: %w", d.ID, err)
 	}
+	d.SnapshotID = snapshotID
 
 	for _, fn := range s.config.DatasetLoaders {
 		if err := fn(d); err != nil {

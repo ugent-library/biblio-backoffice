@@ -20,7 +20,20 @@ export default function triggerHtmx(
     throw new Error(`Could not find '${method}' attribute on subject`);
   }
 
-  const hxHeaders = JSON.parse(subject.attr(`hx-headers`) ?? "null");
+  const hxHeaders = JSON.parse(subject.attr(`hx-headers`) ?? "null") ?? {};
+
+  // Like assets/js/ui/snapshot.js: elements marked with data-if-match get the
+  // page's snapshot ID. The page itself is not updated, so this acts like a
+  // change made in another session.
+  if (subject.is("[data-if-match]")) {
+    const snapshotId = subject[0].ownerDocument
+      .querySelector('meta[name="snapshot-id"]')
+      ?.getAttribute("content");
+
+    if (snapshotId) {
+      hxHeaders["If-Match"] = snapshotId;
+    }
+  }
 
   const log = logCommand(
     "triggerHtmx",

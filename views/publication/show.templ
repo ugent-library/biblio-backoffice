@@ -9,6 +9,7 @@ import (
 templ Show(c *ctx.Ctx, p *models.Publication, redirectURL string) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title: c.Loc.Get("publication.page.show.title"),
+		Meta:  views.SnapshotMeta(c.PathTo("publication", "id", p.ID).String(), p.SnapshotID),
 		Breadcrumbs: []views.Breadcrumb{
 			{LabelID: "publications", URL: c.PathTo("publications")},
 			{LabelID: "publication"},

@@ -22,7 +22,6 @@ type BindAbstract struct {
 
 type BindDeleteAbstract struct {
 	AbstractID string `path:"abstract_id"`
-	SnapshotID string `path:"snapshot_id"`
 }
 
 func AddAbstract(w http.ResponseWriter, r *http.Request) {
@@ -156,29 +155,6 @@ func UpdateAbstract(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(publicationviews.AbstractsBodySelector, publicationviews.AbstractsBody(c, p)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteAbstract(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	p := ctx.GetPublication(r)
-
-	var b BindDeleteAbstract
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	if b.SnapshotID != p.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this abstract?",
-		DeleteUrl:  c.PathTo("publication_delete_abstract", "id", p.ID, "abstract_id", b.AbstractID),
-		SnapshotID: p.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteAbstract(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	p := ctx.GetPublication(r)
@@ -195,7 +171,7 @@ func DeleteAbstract(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("publication.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

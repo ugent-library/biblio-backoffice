@@ -5,6 +5,7 @@ import (
 	"github.com/ugent-library/biblio-backoffice/ctx"
 	"github.com/ugent-library/biblio-backoffice/localize"
 	"github.com/ugent-library/biblio-backoffice/models"
+	"fmt"
 )
 
 const AbstractsBodySelector = "#abstracts-body"
@@ -75,8 +76,9 @@ templ AbstractsBody(c *ctx.Ctx, dataset *models.Dataset) {
 												<button
 													class="dropdown-item"
 													type="button"
-													hx-get={ c.PathTo("dataset_confirm_delete_abstract", "id", dataset.ID, "snapshot_id", dataset.SnapshotID, "abstract_id", a.ID).String() }
+													hx-delete={ c.PathTo("dataset_delete_abstract", "id", dataset.ID, "abstract_id", a.ID).String() }
 													hx-target="#modals"
+													data-if-match
 												>
 													<i class="if if-delete"></i>
 													<span>Delete</span>

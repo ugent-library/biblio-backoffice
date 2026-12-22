@@ -45,14 +45,6 @@ describe("Editing publication datasets", () => {
       .contains(".btn", "Remove link")
       .click();
 
-    cy.ensureModal("Confirm deletion")
-      .within(() => {
-        cy.get(".modal-body").should(
-          "contain",
-          "Are you sure you want to remove this dataset from the publication?",
-        );
-      })
-      .closeModal("Delete");
     cy.ensureNoModal();
 
     cy.get("#datasets-body").should("contain", "No datasets");

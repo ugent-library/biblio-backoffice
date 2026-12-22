@@ -23,7 +23,6 @@ type BindDepartment struct {
 
 type BindDeleteDepartment struct {
 	DepartmentID string `path:"department_id"`
-	SnapshotID   string `path:"snapshot_id"`
 }
 
 func AddDepartment(w http.ResponseWriter, r *http.Request) {
@@ -92,33 +91,6 @@ func CreateDepartment(w http.ResponseWriter, r *http.Request) {
 	views.CloseModalAndReplace(datasetviews.DepartmentsBodySelector, datasetviews.DepartmentsBody(c, d)).Render(r.Context(), w)
 }
 
-func ConfirmDeleteDepartment(w http.ResponseWriter, r *http.Request) {
-	c := ctx.Get(r)
-	dataset := ctx.GetDataset(r)
-
-	b := BindDeleteDepartment{}
-	if err := bind.Request(r, &b); err != nil {
-		c.HandleError(w, r, httperror.BadRequest.Wrap(err))
-		return
-	}
-
-	// TODO why is this necessary for department id's containing an asterisk?
-	depID, _ := url.QueryUnescape(b.DepartmentID)
-	b.DepartmentID = depID
-
-	if b.SnapshotID != dataset.SnapshotID {
-		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
-		return
-	}
-
-	views.ConfirmDeleteDialog(views.ConfirmDeleteDialogArgs{
-		Context:    c,
-		Question:   "Are you sure you want to remove this department from the dataset?",
-		DeleteUrl:  c.PathTo("dataset_delete_department", "id", dataset.ID, "department_id", b.DepartmentID),
-		SnapshotID: dataset.SnapshotID,
-	}).Render(r.Context(), w)
-}
-
 func DeleteDepartment(w http.ResponseWriter, r *http.Request) {
 	c := ctx.Get(r)
 	d := ctx.GetDataset(r)
@@ -139,7 +111,7 @@ func DeleteDepartment(w http.ResponseWriter, r *http.Request) {
 
 	var conflict *snapstore.Conflict
 	if errors.As(err, &conflict) {
-		views.ReplaceModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
+		views.ShowModal(views.ErrorDialog(c.Loc.Get("dataset.conflict_error_reload"))).Render(r.Context(), w)
 		return
 	}
 

@@ -10,6 +10,7 @@ import (
 templ AddDescription(c *ctx.Ctx, dataset *models.Dataset) {
 	@views.PageLayout(c, views.PageLayoutArgs{
 		Title:       "Add - Datasets - Biblio",
+		Meta:        views.SnapshotMeta(c.PathTo("dataset", "id", dataset.ID).String(), dataset.SnapshotID),
 		Breadcrumbs: addDatasetBreadcrumbs(c),
 	}) {
 		@datasetviews.AddSidebar(c, 2)

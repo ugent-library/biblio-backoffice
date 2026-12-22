@@ -75,8 +75,9 @@ templ LinksBody(c *ctx.Ctx, p *models.Publication) {
 												<button
 													class="dropdown-item"
 													type="button"
-													hx-get={ c.PathTo("publication_confirm_delete_link", "id", p.ID, "snapshot_id", p.SnapshotID, "link_id", l.ID).String() }
+													hx-delete={ c.PathTo("publication_delete_link", "id", p.ID, "link_id", l.ID).String() }
 													hx-target="#modals"
+													data-if-match
 												>
 													<i class="if if-delete"></i>
 													<span>Delete</span>
