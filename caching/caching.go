@@ -6,6 +6,7 @@
 package caching
 
 import (
+	"errors"
 	"time"
 
 	"github.com/bluele/gcache"
@@ -46,8 +47,9 @@ func (s *userService) GetUserByUsername(username string) (*models.Person, error)
 }
 
 type personService struct {
-	service backends.PersonService
-	cache   gcache.Cache
+	service    backends.PersonService
+	cache      gcache.Cache
+	orcidCache gcache.Cache
 }
 
 func NewPersonService(service backends.PersonService) backends.PersonService {
@@ -58,9 +60,22 @@ func NewPersonService(service backends.PersonService) backends.PersonService {
 		}).
 		LRU().
 		Build()
+	orcidCache := gcache.New(100).
+		Expiration(1 * time.Minute).
+		LoaderFunc(func(key any) (any, error) {
+			p, err := service.GetPersonByORCID(key.(string))
+			// cache misses too: gcache does not store loader errors
+			if errors.Is(err, models.ErrNotFound) {
+				return (*models.Person)(nil), nil
+			}
+			return p, err
+		}).
+		LRU().
+		Build()
 	return &personService{
-		cache:   cache,
-		service: service,
+		service:    service,
+		cache:      cache,
+		orcidCache: orcidCache,
 	}
 }
 
@@ -70,6 +85,18 @@ func (s *personService) GetPerson(id string) (*models.Person, error) {
 		return nil, err
 	}
 	return v.(*models.Person), nil
+}
+
+func (s *personService) GetPersonByORCID(orcid string) (*models.Person, error) {
+	v, err := s.orcidCache.Get(orcid)
+	if err != nil {
+		return nil, err
+	}
+	p := v.(*models.Person)
+	if p == nil {
+		return nil, models.ErrNotFound
+	}
+	return p, nil
 }
 
 type organizationService struct {

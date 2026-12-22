@@ -131,8 +131,8 @@ func newServices() *backends.Services {
 		},
 		PublicationDecoders: map[string]backends.PublicationDecoderFactory{
 			"jsonl":  jsonl.NewDecoder,
-			"ris":    ris.NewDecoder,
-			"wos":    ris.NewDecoder,
+			"ris":    ris.New(personService).NewDecoder,
+			"wos":    ris.New(personService).NewDecoder,
 			"bibtex": bibtex.NewDecoder,
 		},
 		PublicationListExporters: map[string]backends.PublicationListExporterFactory{

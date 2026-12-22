@@ -2,6 +2,7 @@ package ris
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"regexp"
@@ -74,12 +75,45 @@ var (
 
 type Record map[string][]string
 
-type Decoder struct {
-	scanner *bufio.Scanner
+type RIS struct {
+	personService backends.PersonService
 }
 
-func NewDecoder(r io.Reader) backends.PublicationDecoder {
-	return &Decoder{scanner: bufio.NewScanner(r)}
+type Decoder struct {
+	scanner       *bufio.Scanner
+	personService backends.PersonService
+}
+
+type nameWithORCID struct {
+	name  string
+	orcid string
+}
+
+func parseNameWithORCID(val string) *nameWithORCID {
+	vals := strings.SplitN(val, "/", 2)
+	if len(vals) != 2 {
+		return nil
+	}
+	vals[0] = strings.TrimSpace(vals[0])
+	vals[1] = strings.TrimSpace(vals[1])
+	if vals[0] == "" || vals[1] == "" {
+		return nil
+	}
+	return &nameWithORCID{
+		name:  vals[0],
+		orcid: vals[1],
+	}
+}
+
+func New(personService backends.PersonService) *RIS {
+	return &RIS{personService: personService}
+}
+
+func (r *RIS) NewDecoder(reader io.Reader) backends.PublicationDecoder {
+	return &Decoder{
+		scanner:       bufio.NewScanner(reader),
+		personService: r.personService,
+	}
 }
 
 func (d *Decoder) Decode(p *models.Publication) error {
@@ -91,8 +125,7 @@ func (d *Decoder) Decode(p *models.Publication) error {
 
 		switch strings.TrimSpace(line) {
 		case "ER", "ER  -":
-			mapRecord(rec, p)
-			return nil
+			return d.mapRecord(d.fixRecord(rec), p)
 		case "EF":
 			return io.EOF
 		}
@@ -112,10 +145,71 @@ func (d *Decoder) Decode(p *models.Publication) error {
 	return io.EOF
 }
 
+func (d *Decoder) fixRecord(r Record) Record {
+	// OI and RI are split by ";"
+	keys := []string{"OI", "RI"}
+	for _, key := range keys {
+		if vals, ok := r[key]; ok {
+			r[key] = nil
+			for _, v := range strings.Split(strings.Join(vals, ""), ";") {
+				v = strings.TrimSpace(v)
+				if v != "" {
+					r[key] = append(r[key], v)
+				}
+			}
+		}
+	}
+	return r
+}
+
 // TODO map_wos_conference_dates(), clean_wos_type() fixes
-func mapRecord(r Record, p *models.Publication) {
+func (d *Decoder) mapRecord(r Record, p *models.Publication) error {
 	p.Type = "journal_article"
 	p.PublicationStatus = "published"
+
+	// <name>/<orcid>
+	var namesWithOrcid []*nameWithORCID
+	for _, val := range r["OI"] {
+		if n := parseNameWithORCID(val); n != nil {
+			namesWithOrcid = append(namesWithOrcid, n)
+		}
+	}
+
+	// AF > AU
+	if af, ok := r["AF"]; ok {
+		contributors, err := d.mapContributorsWithORCID(af, namesWithOrcid)
+		if err != nil {
+			return err
+		}
+		p.Author = contributors
+	} else if au, ok := r["AU"]; ok {
+		contributors, err := d.mapContributorsWithORCID(au, namesWithOrcid)
+		if err != nil {
+			return err
+		}
+		p.Author = contributors
+	}
+
+	// BF (wos only) > BE (wos only) > ED (ris only)
+	if bf, ok := r["BF"]; ok {
+		contributors, err := d.mapContributorsWithORCID(bf, namesWithOrcid)
+		if err != nil {
+			return err
+		}
+		p.Editor = contributors
+	} else if be, ok := r["BE"]; ok {
+		contributors, err := d.mapContributorsWithORCID(be, namesWithOrcid)
+		if err != nil {
+			return err
+		}
+		p.Editor = contributors
+	} else if ed, ok := r["ED"]; ok {
+		contributors, err := d.mapContributorsWithORCID(ed, namesWithOrcid)
+		if err != nil {
+			return err
+		}
+		p.Editor = contributors
+	}
 
 	for k, v := range r {
 		switch k {
@@ -196,28 +290,6 @@ func mapRecord(r Record, p *models.Publication) {
 				p.Type = "miscellaneous"
 				p.MiscellaneousType = "other"
 			}
-		case "AF":
-			for _, val := range v {
-				p.Author = append(p.Author, extractContributor(val))
-			}
-		case "AU":
-			// give preference to AF over AU
-			if _, ok := r["AF"]; !ok {
-				for _, val := range v {
-					p.Author = append(p.Author, extractContributor(val))
-				}
-			}
-		case "BF", "ED":
-			for _, val := range v {
-				p.Editor = append(p.Editor, extractContributor(val))
-			}
-		case "BE":
-			// give preference to BF over BE
-			if _, ok := r["BF"]; !ok {
-				for _, val := range v {
-					p.Editor = append(p.Editor, extractContributor(val))
-				}
-			}
 		case "TI", "T1":
 			p.Title = strings.Join(v, "")
 		case "AB", "N2":
@@ -282,6 +354,7 @@ func mapRecord(r Record, p *models.Publication) {
 			}
 		}
 	}
+	return nil
 }
 
 func splitVals(vals []string) (newVals []string) {
@@ -359,7 +432,7 @@ func parseConferenceDate(date string) [2]string {
 	return result
 }
 
-func extractContributor(val string) *models.Contributor {
+func nameToExternalContributor(val string) *models.Contributor {
 	nameParts := reSplit.Split(val, -1)
 
 	lastName := strings.TrimSpace(nameParts[0])
@@ -369,4 +442,40 @@ func extractContributor(val string) *models.Contributor {
 	}
 
 	return models.ContributorFromFirstLastName(firstName, lastName)
+}
+
+func (d *Decoder) mapContributorsWithORCID(names []string, namesWithOrcid []*nameWithORCID) ([]*models.Contributor, error) {
+	var contributors []*models.Contributor
+
+	for _, name := range names {
+		c, err := d.mapContributorWithORCID(name, namesWithOrcid)
+		if err != nil {
+			return nil, err
+		}
+		contributors = append(contributors, c)
+	}
+
+	return contributors, nil
+}
+
+func (d *Decoder) mapContributorWithORCID(name string, namesWithOrcid []*nameWithORCID) (*models.Contributor, error) {
+	var person *models.Person
+
+	for _, nameWithOrcid := range namesWithOrcid {
+		// some names are rewritten sometimes in OI in other case
+		if strings.EqualFold(nameWithOrcid.name, name) {
+			p, err := d.personService.GetPersonByORCID(nameWithOrcid.orcid)
+			if err != nil && !errors.Is(err, models.ErrNotFound) {
+				return nil, err
+			}
+			person = p
+			break
+		}
+	}
+
+	if person != nil {
+		return models.ContributorFromPerson(person), nil
+	}
+
+	return nameToExternalContributor(name), nil
 }

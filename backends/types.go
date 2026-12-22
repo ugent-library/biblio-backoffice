@@ -213,6 +213,7 @@ type OrganizationService interface {
 
 type PersonService interface {
 	GetPerson(string) (*models.Person, error)
+	GetPersonByORCID(string) (*models.Person, error)
 }
 
 type ProjectService interface {
@@ -282,6 +283,18 @@ func (s *PersonWithOrganizationsService) GetPerson(id string) (*models.Person, e
 	if err != nil {
 		return nil, err
 	}
+	return s.addOrganizations(p)
+}
+
+func (s *PersonWithOrganizationsService) GetPersonByORCID(orcid string) (*models.Person, error) {
+	p, err := s.PersonService.GetPersonByORCID(orcid)
+	if err != nil {
+		return nil, err
+	}
+	return s.addOrganizations(p)
+}
+
+func (s *PersonWithOrganizationsService) addOrganizations(p *models.Person) (*models.Person, error) {
 	for _, a := range p.Affiliations {
 		if a.Organization != nil {
 			continue
