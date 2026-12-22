@@ -110,6 +110,46 @@ func (c *Client) GetPerson(id string) (*models.Person, error) {
 	return c.recordToPerson(record)
 }
 
+func (c *Client) GetPersonByORCID(orcid string) (*models.Person, error) {
+	var people []*models.Person
+
+	ctx := context.Background()
+	cursor, err := c.mongo.Database("authority").Collection("person").Find(
+		ctx,
+		bson.M{"orcid_id": orcid},
+		options.Find().SetSort(bson.D{bson.E{Key: "date_updated", Value: -1}}),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	for cursor.Next(ctx) {
+		var record bson.M
+		if err = cursor.Decode(&record); err != nil {
+			return nil, err
+		}
+		p, err := c.recordToPerson(record)
+		if err != nil {
+			return nil, err
+		}
+		people = append(people, p)
+	}
+	if err := cursor.Err(); err != nil {
+		return nil, err
+	}
+
+	if len(people) == 0 {
+		return nil, models.ErrNotFound
+	}
+
+	for _, person := range people {
+		if person.Active {
+			return person, nil
+		}
+	}
+	return people[0], nil
+}
+
 func (c *Client) SuggestPeople(q string) ([]*models.Person, error) {
 	limit := 20
 	persons := make([]*models.Person, 0, limit)
